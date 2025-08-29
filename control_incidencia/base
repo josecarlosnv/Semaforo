@@ -1,0 +1,19 @@
+CREATE TABLE alta (
+    id_incidencia INT AUTO_INCREMENT PRIMARY KEY,
+    fecha_ingreso DATE,
+    nombre_completo VARCHAR(50),
+    puesto VARCHAR(30),
+    estatus VARCHAR(30)
+);
+
+CREATE TABLE incidencia (
+    id_incidencia INT AUTO_INCREMENT PRIMARY KEY,
+    tipo_incidencia VARCHAR(60),
+    pro_anticipacion VARCHAR(10),
+    permiso VARCHAR(60),
+    fecha_insercion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    id_empleado INT,
+    FOREIGN KEY (id_empleado) REFERENCES alta(id_incidencia)
+);
+ALTER TABLE incidencia
+ADD COLUMN dias_permitidos INT AFTER fecha_insercion;

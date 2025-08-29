@@ -1,0 +1,163 @@
+body {
+    font-family: 'Arial', sans-serif;
+    line-height: 1.6;
+    background: linear-gradient(135deg, #000000 0%, #2c2c2c 100%);
+    color: #ecf0f1;
+    margin: 0;
+    padding: 0;
+    background-image: url('https://www.transparenttextures.com/patterns/diamond-upholstery.png'); /* Fondo con diseño moderno */
+    background-size: cover;
+}
+
+
+h1, h2 {
+    text-align: center;
+    margin: 40px 0;
+    font-size: 34px;
+    color: #8a8888;
+    text-shadow: 4px 4px 8px #777777;
+    font-family: 'Cambria Bold', cursive;
+}
+
+/* Form styles */
+form {
+    background: #333333;
+    border-radius: 12px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.6);
+    margin: 20px auto;
+    max-width: 400px;
+    padding: 25px;
+    transition: background 0.3s ease;
+    border: 2px solid #b6b2b2;
+}
+
+form:hover {
+    background: #444444;
+}
+
+label {
+    display: block;
+    margin: 15px 0 5px;
+    font-weight: bold;
+    color: #ecf0f1;
+}
+
+input[type="text"],
+input[type="date"],
+select {
+    width: calc(100% - 24px);
+    padding: 12px;
+    margin-bottom: 15px;
+    border: 2px solid #555555;
+    border-radius: 6px;
+    background-color: #1c1c1c;
+    color: #00ccff;
+    transition: border-color 0.3s ease, background-color 0.3s ease;
+}
+
+input[type="text"]:focus,
+input[type="date"]:focus,
+select:focus {
+    border-color: #ff6b3a;
+    background-color: #333333;
+}
+
+button {
+    background-color: #92c286;
+    border: none;
+    color: #000000;
+    padding: 12px 24px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: background-color 0.3s ease;
+}
+
+button:hover {
+    background-color: #638159;
+}
+
+/* Table styles */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 30px auto;
+    max-height: 500px;
+    max-width: 900px;
+    background-color: #1c1c1c;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.8);
+    border: 2px solid #555555;
+}
+caption{
+    text-align: center;
+    margin: 40px 0 auto;
+    font-size: 34px;
+    color: #111111;
+    text-shadow: 4px 4px 8px #eff1f1;
+    font-family: 'Cambria Bold', cursive;
+
+}
+th, td {
+    border: 2px solid #555555;
+    padding: 12px;
+    text-align: left;
+    color: #747c81;
+}
+
+th {
+    background-color: #444444;
+    font-size: 18px;
+    text-transform: uppercase;
+}
+
+td {
+    background-color: #2c2c2c;
+    font-size: 16px;
+}
+
+tr:nth-child(even) td {
+    background-color: #333333;
+    margin-top: 20px; /* Agrega un margen superior para separar de otros elementos */
+
+}
+
+
+/* Additional data form */
+#additional-data-form {
+    background: #333333;
+    border-radius: 12px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.6);
+    padding: 25px;
+    margin: 30px auto;
+    max-width: 600px;
+    transition: background 0.3s ease;
+    border: 2px solid #555555;
+}
+
+
+#additional-data-form:hover {
+    background: #444444;
+}
+/* Estilo para días bloqueados */
+.blocked button {
+    background-color: rgba(243, 15, 15, 0.966) !important;
+    color: white !important;
+    cursor: not-allowed;
+}
+
+/* Estilo para días libres */
+.free button {
+    background-color: rgb(115, 224, 115) !important;
+    color: white !important;
+}
+
+.selected {
+    background-color: #4CAF50; /* Cambia el color según prefieras */
+    color: rgb(255, 0, 0);
+}
+#selected-orders {
+    text-align: center; /* Centra el contenido dentro de este contenedor */
+    margin-top: 20px; /* Espacio arriba del contenedor */
+}

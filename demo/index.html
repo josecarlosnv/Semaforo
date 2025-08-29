@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Monitoreo de Guardias</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+
+  <!-- Favicon vacío -->
+  <link rel="icon" href="data:;base64,iVBORw0KGgo=">
+
+  <!-- Estilo moderno responsivo -->
+  <style>
+    .encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  gap: 15px;
+}
+
+.logo {
+  height: 80px;
+  width: auto;
+  border-radius: 8px;
+}
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #212125;
+      color: #ffffff;
+    }
+
+    h1 {
+      text-align: center;
+      padding: 10px;
+    }
+
+    .filtros {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    select, button, input[type="date"] {
+      background-color: #444;
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      margin: 5px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    button:hover, select:hover, input[type="date"]:hover {
+      background-color: #555;
+    }
+
+    .container {
+      display: flex;
+      flex-direction: row;
+      height: calc(100vh - 130px); /* Resta espacio para encabezado y filtros */
+    }
+
+    .map-container {
+      flex: 1;
+      min-width: 60%;
+      height: 100%;
+    }
+
+    .table-container {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+      background-color: #2a2a2a;
+      border-left: 2px solid #333;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      color: #fff;
+      font-size: 14px;
+    }
+
+    th, td {
+      padding: 10px;
+      text-align: left;
+      border-bottom: 1px solid #444;
+    }
+
+    th {
+      background-color: #333;
+    }
+
+    tr:nth-child(even) {
+      background-color: #2f2f2f;
+    }
+
+    tr:hover {
+      background-color: #3a3a3a;
+    }
+
+    h2 {
+      margin-top: 0;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 768px) {
+      .container {
+        flex-direction: column;
+      }
+
+      .map-container, .table-container {
+        width: 100%;
+        min-width: 100%;
+        height: 300px;
+      }
+
+      .table-container {
+        padding: 10px;
+      }
+
+      table {
+        font-size: 12px;
+      }
+
+      th, td {
+        padding: 6px;
+      }
+
+      .filtros {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        margin: 10px;
+      }
+
+      select, button, input[type="date"] {
+        width: 90%;
+        max-width: 400px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+<div class="encabezado">
+  <img src="logo.jpg" alt="Logo" class="logo">
+  <h1>Monitoreo de Guardias</h1>
+</div>
+
+  <div class="filtros">
+    <select id="empresaFilter">
+      <option value="">Todas las Empresas</option>
+    </select>
+    <input type="date" id="fechaFilter">
+    <select id="turnoFilter">
+      <option value="">Todos los Turnos</option>
+      <option value="Matutino">Matutino</option>
+      <option value="Vespertino">Vespertino</option>
+      <option value="Nocturno">Nocturno</option>
+    </select>
+    <button onclick="filtrar()">Filtrar</button>
+  </div>
+
+  <div class="container">
+    <div class="map-container" id="map"></div>
+
+    <div class="table-container">
+      <h2>✅ Guardias en el Área</h2>
+      <table id="tabla-presentes">
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Zona</th>
+            <th>Empresa</th>
+            <th>Turno</th>
+            <th>Asignados</th>
+            <th>Necesarios</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+
+      <h2 style="margin-top: 20px;">❌ Guardias Faltantes</h2>
+      <table id="tabla-faltantes">
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Zona</th>
+            <th>Empresa</th>
+            <th>Turno</th>
+            <th>Asignados</th>
+            <th>Necesarios</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <script src="js/script.js"></script>
+</body>
+</html>

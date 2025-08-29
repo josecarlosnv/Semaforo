@@ -1,0 +1,376 @@
+CREATE DATABASE semaforo;
+USE semaforo;
+
+CREATE TABLE users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(50) NOT NULL,
+    email VARCHAR(100) NOT NULL ,
+    rol VARCHAR(100) NOT NULL ,
+    password VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE estatus(
+    id_estatus INT NOT NULL PRIMARY KEY AUTO_INCREMENT,
+    tipo_estatus VARCHAR(50)
+);
+
+CREATE TABLE pedido(
+    id_num INT NOT NULL PRIMARY KEY AUTO_INCREMENT,
+    id_pedido VARCHAR(30),
+    sku VARCHAR(30),
+    cantidad INT(10),
+    descripcion Varchar(130),
+    estatus_fk INT(10),
+    FOREIGN KEY (estatus_fk) REFERENCES estatus(id_estatus)
+);
+
+
+
+CREATE TABLE fecha (
+    id_fecha INT PRIMARY KEY AUTO_INCREMENT,
+    fecha DATE,
+    pedidos INT(10)
+);
+
+
+CREATE TABLE pedidos (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    fecha DATE NOT NULL,
+    pedido VARCHAR(255) NOT NULL,
+    fabrica VARCHAR(255) NOT NULL,
+    consolidado VARCHAR(255),
+    consolidado2 VARCHAR(255),
+    estatus VARCHAR(50),
+    observaciones TEXT,
+    resultado VARCHAR(255),
+    comentarios_embarques TEXT
+);
+
+
+CREATE TABLE prepedido (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    fecha DATE NOT NULL,
+    pedido VARCHAR(255) NOT NULL,
+    fabrica VARCHAR(255) NOT NULL,
+    consolidado VARCHAR(255),
+    consolidado2 VARCHAR(255),
+    estatus VARCHAR(50),
+    observaciones TEXT,
+    resultado VARCHAR(255),
+    comentarios_embarques TEXT
+);
+
+
+CREATE TABLE productos (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    Clave VARCHAR(50),
+    Productos VARCHAR(255),
+    Modelo VARCHAR(255),
+    Proveedor VARCHAR(255),
+    Folio VARCHAR(50),
+    Fecha_Entrega DATE,
+    Vendidos INT,
+    Descripcion TEXT,
+    Fabrica VARCHAR(50),
+    SAC VARCHAR(50),
+    Patas INT,
+    Vendedor VARCHAR(255),
+    Sucursal VARCHAR(255),
+    estatus varchar (30)
+);
+
+CREATE TABLE semaforo2 (
+    id_semaforo INT NOT NULL PRIMARY KEY AUTO_INCREMENT,
+    fecha DATE,
+    pedido_liq VARCHAR(5),
+    autorizo VARCHAR(50),
+    tipo_cliente VARCHAR(10),
+    fk_pedido INT(10),
+    FOREIGN KEY (fk_pedido) REFERENCES productos(id)
+);
+
+
+CREATE TABLE datos(
+    id_datos INT NOT NULL PRIMARY KEY AUTO_INCREMENT,
+    cp VARCHAR(10),
+    lote VARCHAR(50),
+    tipo_vivienda VARCHAR(20),
+    piso VARCHAR(20),
+    elevador VARCHAR(3),
+    escaleras VARCHAR(3),
+    restriccion_h VARCHAR(10),
+    horario VARCHAR(10),
+    per_acseso VARCHAR(20),
+    desc_acs VARCHAR(10),
+    per_desc VARCHAR(20),
+    desc_desc VARCHAR(10),
+    fk_pedido int(10),
+    FOREIGN KEY (fk_pedido) REFERENCES productos(id)
+);
+
+CREATE TABLE reprogramacion_pedidos (
+    id INT AUTO_INCREMENT PRIMARY KEY,            -- ID autoincremental único para cada reprogramación
+    motivo VARCHAR(255) NOT NULL,                 -- Motivo de reprogramación
+    fecha_nueva DATE NOT NULL,                    -- Nueva fecha de entrega
+    restricciones VARCHAR(255),                    -- Restricciones relacionadas con la reprogramación
+    fecha_reprogramacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP, -- Fecha y hora de reprogramación
+    pedido_id INT NOT NULL,                       -- ID del pedido relacionado
+    FOREIGN KEY (pedido_id) REFERENCES productos(id) -- Clave foránea a la tabla productos
+);
+
+
+CREATE TABLE recoleccion (
+    id INT AUTO_INCREMENT PRIMARY KEY,            -- ID autoincremental único para cada reprogramación
+    motivo VARCHAR(255) NOT NULL,                 -- Motivo de reprogramación
+    fecha_nueva DATE NOT NULL,                    -- Nueva fecha de entrega
+    restricciones VARCHAR(255),                    -- Restricciones relacionadas con la reprogramación
+    fecha_reprogramacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP, -- Fecha y hora de reprogramación
+    pedido_id INT NOT NULL,                       -- ID del pedido relacionado
+    FOREIGN KEY (pedido_id) REFERENCES productos(id) -- Clave foránea a la tabla productos
+);
+
+
+ALTER TABLE semaforo2
+ADD COLUMN estatus varchar(20) NULL DEFAULT NULL;
+
+CREATE TABLE notificaciones (
+    id_notificacion INT PRIMARY KEY AUTO_INCREMENT,
+    mensaje VARCHAR(255),
+    fecha TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    leido BOOLEAN DEFAULT FALSE
+);
+ALTER TABLE notificaciones 
+ADD COLUMN leido_en TIMESTAMP NULL DEFAULT NULL;
+
+
+UPDATE fecha
+SET pedidos = 80
+WHERE fecha='2024-09-24';
+
+insert into estatus values (1,'ENTREGADO');
+insert into estatus values (2,'NO ENTREGADO');
+insert into estatus values (3,'PARCIAL');
+insert into estatus values (4,'Reprogramado');
+
+
+insert into pedido values(0,'SAL435',   'LAM251',   2, 'BURO DINAM II' ,1);
+insert into pedido values(0,'SAL435',	'LAM253',	1,	'CÓMODA DINAM II',	1);
+insert into pedido values(0,'SAL435',	'LAM254',	1,	'SEMANARIO DINAM II',	1);
+insert into pedido values(0,'SAL445',	'BH24C',    1,	'VENUS BUFFETTE', 	2);
+insert into pedido values(0,'SAL445',	'BH21C',    1,	'VENUS BURÓ	NO', 1);
+insert into pedido values(0,'SAL445',	'VBEN002',	2,	'V. BENZI CONCHÓN MAT',	2);
+insert into pedido values(0,'SAL445',	'EIM015',	1,	'KAVANA CABECERA K.S.',	1);
+insert into pedido values(0,'SAL439',	'EIM016',	1,	'KAVANA BURO DERECHO ',	2);
+insert into pedido values(0,'SAL439',	'EIM019',	1,	'KAVANA BURO IZQUIERDO',	2);
+insert into pedido values(0,'SAL439',	'EIM017',	1,	'KAVANA CÓMODA 4 CAJONES',	2);
+
++-------+------------+--------+---------+-------------+------------------------------------+--------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-------------------------+-------------------------------------------------------+
+| id    | fecha      | pedido | fabrica | consolidado | consolidado2                       | estatus      | observaciones                                                                                                                                                                                                                                                             | resultado               | comentarios_embarques                                 |
++-------+------------+--------+---------+-------------+------------------------------------+--------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-------------------------+-------------------------------------------------------+
+| 35896 | 2023-02-03 | STU260 | Q       | SI          | STU218, STU260                     | REPROGRAMADO | IMPORTANTE: LLEVAR HERRAMIENTA NECESARIA PARA COLOCACIÓN DE ILUMINACIÓN Y DECORACIÓN EN MUROS, ENVIAR EQUIPO ESPECIAL DE PROYECTOS, CONSIDERAR TIEMPO PARA ACOMODO DE MUEBLES Y DECORACIÓN, AVISAR 1 HR ANTES DE LLEGAR A CLIENTE Y A DPTO. PROYECTOS. CLIENTE V.I.P.     | REPROGRAMADO            | NULL                                                  |
+| 35906 | 2023-02-03 | STU260 | Q       | SI          | STU218, STU260, DECO0207           | CONFIRMADO   | IMPORTANTE: LLEVAR HERRAMIENTA NECESARIA PARA COLOCACIÓN DE ILUMINACIÓN Y DECORACIÓN EN MUROS, ENVIAR EQUIPO ESPECIAL DE PROYECTOS, CONSIDERAR TIEMPO PARA ACOMODO DE MUEBLES Y DECORACIÓN, AVISAR 1 HR ANTES DE LLEGAR A CLIENTE Y A DPTO. PROYECTOS. CLIENTE V.I.P.     | PROGRAMADO  MISMA FECHA | NULL                                                  |
+| 35947 | 2023-02-03 | STU260 | Q       | SI          | STU218, STU260, DECO0207, DECO0212 | REPROGRAMADO | IMPORTANTE: LLEVAR HERRAMIENTA NECESARIA PARA COLOCACIÓN DE ILUMINACIÓN Y DECORACIÓN EN MUROS, ENVIAR EQUIPO ESPECIAL DE PROYECTOS, CONSIDERAR TIEMPO PARA ACOMODO DE MUEBLES Y DECORACIÓN, AVISAR 1 HR ANTES DE LLEGAR A CLIENTE Y A DPTO. PROYECTOS. CLIENTE V.I.P.     | PROGRAMADO MISMA FECHA  | NULL                                                  |
+| 35951 | 2023-02-03 | STU260 | Q       | SI          | STU218, STU260, STU268, DECO0212   | ENTREGADO    | IMPORTANTE: LLEVAR HERRAMIENTA NECESARIA PARA COLOCACIÓN DE ILUMINACIÓN Y DECORACIÓN EN MUROS, ENVIAR EQUIPO ESPECIAL DE PROYECTOS, CONSIDERAR TIEMPO PARA ACOMODO DE MUEBLES Y DECORACIÓN, AVISAR 1 HR ANTES DE LLEGAR A CLIENTE Y A DPTO. PROYECTOS. CLIENTE V.I.P.     | SÓLO FIRMA              | JUAN CARLOS SILVESTRE, JOEL MONROY, CRISTIAN CARDENAS |
+| 42266 | 2023-02-03 | STU260 | Q       | SI          | STU218, STU260                     | REPROGRAMADO | IMPORTANTE: LLEVAR HERRAMIENTA NECESARIA PARA COLOCACIÓN DE ILUMINACIÓN Y DECORACIÓN EN MUROS, ENVIAR EQUIPO ESPECIAL DE PROYECTOS, CONSIDERAR TIEMPO PARA ACOMODO DE MUEBLES Y DECORACIÓN, AVISAR 1 HR ANTES DE LLEGAR A CLIENTE Y A DPTO. PROYECTOS. CLIENTE V.I.P.     | REPROGRAMADO            | NULL                                                  |
+| 42276 | 2023-02-03 | STU260 | Q       | SI          | STU218, STU260, DECO0207           | CONFIRMADO   | IMPORTANTE: LLEVAR HERRAMIENTA NECESARIA PARA COLOCACIÓN DE ILUMINACIÓN Y DECORACIÓN EN MUROS, ENVIAR EQUIPO ESPECIAL DE PROYECTOS, CONSIDERAR TIEMPO PARA ACOMODO DE MUEBLES Y DECORACIÓN, AVISAR 1 HR ANTES DE LLEGAR A CLIENTE Y A DPTO. PROYECTOS. CLIENTE V.I.P.     | PROGRAMADO  MISMA FECHA | NULL                                                  |
+| 42317 | 2023-02-03 | STU260 | Q       | SI          | STU218, STU260, DECO0207, DECO0212 | REPROGRAMADO | IMPORTANTE: LLEVAR HERRAMIENTA NECESARIA PARA COLOCACIÓN DE ILUMINACIÓN Y DECORACIÓN EN MUROS, ENVIAR EQUIPO ESPECIAL DE PROYECTOS, CONSIDERAR TIEMPO PARA ACOMODO DE MUEBLES Y DECORACIÓN, AVISAR 1 HR ANTES DE LLEGAR A CLIENTE Y A DPTO. PROYECTOS. CLIENTE V.I.P.     | PROGRAMADO MISMA FECHA  | NULL                                                  |
+| 42321 | 2023-02-03 | STU260 | Q       | SI          | STU218, STU260, STU268, DECO0212   | ENTREGADO    | IMPORTANTE: LLEVAR HERRAMIENTA NECESARIA PARA COLOCACIÓN DE ILUMINACIÓN Y DECORACIÓN EN MUROS, ENVIAR EQUIPO ESPECIAL DE PROYECTOS, CONSIDERAR TIEMPO PARA ACOMODO DE MUEBLES Y DECORACIÓN, AVISAR 1 HR ANTES DE LLEGAR A CLIENTE Y A DPTO. PROYECTOS. CLIENTE V.I.P.     | SÓLO FIRMA              | JUAN CARLOS SILVESTRE, JOEL MONROY, CRISTIAN CARDENAS |
+| 45135 | 2023-02-03 | STU260 | Q       | SI          | STU218, STU260                     | REPROGRAMADO | IMPORTANTE: LLEVAR HERRAMIENTA NECESARIA PARA COLOCACIÓN DE ILUMINACIÓN Y DECORACIÓN EN MUROS, ENVIAR EQUIPO ESPECIAL DE PROYECTOS, CONSIDERAR TIEMPO PARA ACOMODO DE MUEBLES Y DECORACIÓN, AVISAR 1 HR ANTES DE LLEGAR A CLIENTE Y A DPTO. PROYECTOS. CLIENTE V.I.P.     | REPROGRAMADO            | NULL                                                  |
+| 45155 | 2023-02-03 | STU260 | Q       | SI          | STU218, STU260, DECO0207           | CONFIRMADO   | IMPORTANTE: LLEVAR HERRAMIENTA NECESARIA PARA COLOCACIÓN DE ILUMINACIÓN Y DECORACIÓN EN MUROS, ENVIAR EQUIPO ESPECIAL DE PROYECTOS, CONSIDERAR TIEMPO PARA ACOMODO DE MUEBLES Y DECORACIÓN, AVISAR 1 HR ANTES DE LLEGAR A CLIENTE Y A DPTO. PROYECTOS. CLIENTE V.I.P.     | PROGRAMADO  MISMA FECHA | NULL                                                  |
+| 45237 | 2023-02-03 | STU260 | Q       | SI          | STU218, STU260, DECO0207, DECO0212 | REPROGRAMADO | IMPORTANTE: LLEVAR HERRAMIENTA NECESARIA PARA COLOCACIÓN DE ILUMINACIÓN Y DECORACIÓN EN MUROS, ENVIAR EQUIPO ESPECIAL DE PROYECTOS, CONSIDERAR TIEMPO PARA ACOMODO DE MUEBLES Y DECORACIÓN, AVISAR 1 HR ANTES DE LLEGAR A CLIENTE Y A DPTO. PROYECTOS. CLIENTE V.I.P.     | PROGRAMADO MISMA FECHA  | NULL                                                  |
+| 45245 | 2023-02-03 | STU260 | Q       | SI          | STU218, STU260, STU268, DECO0212   | ENTREGADO    | IMPORTANTE: LLEVAR HERRAMIENTA NECESARIA PARA COLOCACIÓN DE ILUMINACIÓN Y DECORACIÓN EN MUROS, ENVIAR EQUIPO ESPECIAL DE PROYECTOS, CONSIDERAR TIEMPO PARA ACOMODO DE MUEBLES Y DECORACIÓN, AVISAR 1 HR ANTES DE LLEGAR A CLIENTE Y A DPTO. PROYECTOS. CLIENTE V.I.P.     | SÓLO FIRMA              | JUAN CARLOS SILVESTRE, JOEL MONROY, CRISTIAN CARDENAS |
+| 46092 | 2023-02-03 | STU260 | Q       | SI          | STU218, STU260                     | REPROGRAMADO | IMPORTANTE: LLEVAR HERRAMIENTA NECESARIA PARA COLOCACIÓN DE ILUMINACIÓN Y DECORACIÓN EN MUROS, ENVIAR EQUIPO ESPECIAL DE PROYECTOS, CONSIDERAR TIEMPO PARA ACOMODO DE MUEBLES Y DECORACIÓN, AVISAR 1 HR ANTES DE LLEGAR A CLIENTE Y A DPTO. PROYECTOS. CLIENTE V.I.P.     | REPROGRAMADO            | NULL                                                  |
+| 46112 | 2023-02-03 | STU260 | Q       | SI          | STU218, STU260, DECO0207           | CONFIRMADO   | IMPORTANTE: LLEVAR HERRAMIENTA NECESARIA PARA COLOCACIÓN DE ILUMINACIÓN Y DECORACIÓN EN MUROS, ENVIAR EQUIPO ESPECIAL DE PROYECTOS, CONSIDERAR TIEMPO PARA ACOMODO DE MUEBLES Y DECORACIÓN, AVISAR 1 HR ANTES DE LLEGAR A CLIENTE Y A DPTO. PROYECTOS. CLIENTE V.I.P.     | PROGRAMADO  MISMA FECHA | NULL                                                  |
+| 46194 | 2023-02-03 | STU260 | Q       | SI          | STU218, STU260, DECO0207, DECO0212 | REPROGRAMADO | IMPORTANTE: LLEVAR HERRAMIENTA NECESARIA PARA COLOCACIÓN DE ILUMINACIÓN Y DECORACIÓN EN MUROS, ENVIAR EQUIPO ESPECIAL DE PROYECTOS, CONSIDERAR TIEMPO PARA ACOMODO DE MUEBLES Y DECORACIÓN, AVISAR 1 HR ANTES DE LLEGAR A CLIENTE Y A DPTO. PROYECTOS. CLIENTE V.I.P.     | PROGRAMADO MISMA FECHA  | NULL                                                  |
+| 46202 | 2023-02-03 | STU260 | Q       | SI          | STU218, STU260, STU268, DECO0212   | ENTREGADO    | IMPORTANTE: LLEVAR HERRAMIENTA NECESARIA PARA COLOCACIÓN DE ILUMINACIÓN Y DECORACIÓN EN MUROS, ENVIAR EQUIPO ESPECIAL DE PROYECTOS, CONSIDERAR TIEMPO PARA ACOMODO DE MUEBLES Y DECORACIÓN, AVISAR 1 HR ANTES DE LLEGAR A CLIENTE Y A DPTO. PROYECTOS. CLIENTE V.I.P.     | SÓLO FIRMA              | JUAN CARLOS SILVESTRE, JOEL MONROY, CRISTIAN CARDENAS |
++-------+------------+--------+---------+-------------+------------------------------------+--------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-------------------------+-------------------------------------------------------+
+16 rows in set (0.14 sec)
+
+mysql> STU260
+
+
+SELECT 
+        p.fecha AS Fecha_Pedido,
+        p.pedido AS ID_Pedido, 
+        p.fabrica AS Fabrica_Pedido,
+        p.consolidado2 AS Consolidado2,
+        p.estatus AS Estatus_Pedido_Principal,
+        p.comentarios_embarques AS Comentarios_Embarques,
+        pr.id AS id_producto,  
+        pr.Clave AS Clave_Producto,
+        pr.Productos AS Nombre_Producto,
+        pr.Modelo AS Modelo_Producto,
+        pr.Proveedor AS Proveedor_Producto,
+        pr.Fabrica AS fabrica_Producto,
+        pr.Folio AS Folio_Pedido,
+        pr.Fecha_Entrega AS Fecha_Entrega_Producto,
+        pr.Vendidos AS Productos_Vendidos,
+        pr.Descripcion AS descripcion,
+        pr.estatus AS Estatus_Producto
+    FROM (
+        SELECT * 
+        FROM pedidos 
+        WHERE fecha = '2025-01-31'
+        ORDER BY id DESC
+    ) p
+    LEFT JOIN productos pr ON p.pedido = pr.Folio
+
+    UNION ALL
+
+    SELECT 
+        pp.fecha AS Fecha_Pedido,
+        pp.pedido AS ID_Pedido, 
+        pp.fabrica AS Fabrica_Pedido,
+        pp.consolidado2 AS Consolidado2,
+        pp.estatus AS Estatus_Pedido_Principal,
+        pp.comentarios_embarques AS Comentarios_Embarques,
+        pr.id AS id_producto,  
+        pr.Clave AS Clave_Producto,
+        pr.Productos AS Nombre_Producto,
+        pr.Modelo AS Modelo_Producto,
+        pr.Proveedor AS Proveedor_Producto,
+        pr.Fabrica AS fabrica_Producto,
+        pr.Folio AS Folio_Pedido,
+        pr.Fecha_Entrega AS Fecha_Entrega_Producto,
+        pr.Vendidos AS Productos_Vendidos,
+        pr.Descripcion AS descripcion,
+        pr.estatus AS Estatus_Producto
+    FROM (
+        SELECT * 
+        FROM prepedido 
+        WHERE fecha = '2025-01-31'
+        ORDER BY id DESC
+    ) pp
+    LEFT JOIN productos pr ON pp.pedido = pr.Folio
+
+
+    SELECT 
+        p.fecha AS Fecha_Pedido,
+        p.pedido AS ID_Pedido, 
+        p.fabrica AS Fabrica_Pedido,
+        p.consolidado2 AS Consolidado2,
+        p.estatus AS Estatus_Pedido_Principal,
+        p.comentarios_embarques AS Comentarios_Embarques,
+        pr.id AS id_producto,  
+        pr.Clave AS Clave_Producto,
+        pr.Productos AS Nombre_Producto,
+        pr.Modelo AS Modelo_Producto,
+        pr.Proveedor AS Proveedor_Producto,
+        pr.Fabrica AS fabrica_Producto,
+        pr.Folio AS Folio_Pedido,
+        pr.Fecha_Entrega AS Fecha_Entrega_Producto,
+        pr.Vendidos AS Productos_Vendidos,
+        pr.Descripcion AS descripcion,
+        pr.estatus AS Estatus_Producto
+    FROM (
+        SELECT * 
+        FROM pedidos 
+        WHERE pedido = 'MET2176' or 'ECO4067'
+        ORDER BY id DESC
+    ) p
+    LEFT JOIN productos pr ON p.pedido = pr.Folio
+
+    UNION ALL
+
+    SELECT 
+        pp.fecha AS Fecha_Pedido,
+        pp.pedido AS ID_Pedido, 
+        pp.fabrica AS Fabrica_Pedido,
+        pp.consolidado2 AS Consolidado2,
+        pp.estatus AS Estatus_Pedido_Principal,
+        pp.comentarios_embarques AS Comentarios_Embarques,
+        pr.id AS id_producto,  
+        pr.Clave AS Clave_Producto,
+        pr.Productos AS Nombre_Producto,
+        pr.Modelo AS Modelo_Producto,
+        pr.Proveedor AS Proveedor_Producto,
+        pr.Fabrica AS fabrica_Producto,
+        pr.Folio AS Folio_Pedido,
+        pr.Fecha_Entrega AS Fecha_Entrega_Producto,
+        pr.Vendidos AS Productos_Vendidos,
+        pr.Descripcion AS descripcion,
+        pr.estatus AS Estatus_Producto
+    FROM (
+        SELECT * 
+        FROM prepedido 
+        WHERE pedido =  'MET2176' or 'ECO4067'
+        ORDER BY id DESC
+    ) pp
+    LEFT JOIN productos pr ON pp.pedido = pr.Folio
+
+
+
+SELECT 
+        p.fecha AS Fecha_Pedido,
+        p.pedido AS ID_Pedido, 
+        p.fabrica AS Fabrica_Pedido,
+        p.consolidado2 AS Consolidado2,
+        p.estatus AS Estatus_Pedido_Principal,
+        p.comentarios_embarques AS Comentarios_Embarques,
+        pr.id AS id_producto,  
+        pr.Clave AS Clave_Producto,
+        pr.Productos AS Nombre_Producto,
+        pr.Modelo AS Modelo_Producto,
+        pr.Proveedor AS Proveedor_Producto,
+        pr.Folio AS Folio_Pedido,
+        pr.Fecha_Entrega AS Fecha_Entrega_Producto,
+        pr.Vendidos AS Productos_Vendidos,
+        pr.Descripcion AS descripcion,
+        pr.estatus AS Estatus_Producto
+    FROM (
+        SELECT * 
+        FROM pedidos 
+        WHERE pedido = 'MET2176' or 'ECO4067'
+        ORDER BY id DESC
+        LIMIT 1
+    ) p
+    LEFT JOIN productos pr ON p.pedido = pr.Folio
+
+    UNION ALL
+
+    SELECT 
+        pp.fecha AS Fecha_Pedido,
+        pp.pedido AS ID_Pedido, 
+        pp.fabrica AS Fabrica_Pedido,
+        pp.consolidado2 AS Consolidado2,
+        pp.estatus AS Estatus_Pedido_Principal,
+        pp.comentarios_embarques AS Comentarios_Embarques,
+        pr.id AS id_producto,  
+        pr.Clave AS Clave_Producto,
+        pr.Productos AS Nombre_Producto,
+        pr.Modelo AS Modelo_Producto,
+        pr.Proveedor AS Proveedor_Producto,
+        pr.Folio AS Folio_Pedido,
+        pr.Fecha_Entrega AS Fecha_Entrega_Producto,
+        pr.Vendidos AS Productos_Vendidos,
+        pr.Descripcion AS descripcion,
+        pr.estatus AS Estatus_Producto
+    FROM (
+        SELECT * 
+        FROM prepedido 
+        WHERE pedido = 'MET2176' or 'ECO4067'
+        ORDER BY id DESC
+        LIMIT 1
+    ) pp
+    LEFT JOIN productos pr ON pp.pedido = pr.Folio;
+
+    SELECT 
+    sm.id,
+    sm.fecha, 
+    sm.pedido_liq AS pedido, 
+    sm.autorizo AS fabrica, 
+    '' AS consolidado, 
+    '' AS consolidado2, 
+    sm.tipo_cliente AS tipo_cliente, 
+    '' AS observaciones, 
+    '' AS resultado, 
+    '' AS comentarios_embarques,
+    sm.estatus AS estatus,
+    pr.Folio
+FROM 
+    semaforo2 sm
+LEFT JOIN 
+    productos pr ON sm.id = pr.Folio
+WHERE 
+    sm.fk_pedido = ?;

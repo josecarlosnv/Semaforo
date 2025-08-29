@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Formulario de Empleado</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: sans-serif;
+      background: #504949;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    #notificaciones {
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 90%;
+      max-width:1500px;
+      background: #b9b8a8;
+      color: #333;
+      font-weight: 600;
+      text-align: center;
+      padding: 10px 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,.13);
+      z-index: 1000;
+      border-radius: 0 0 8px 8px;
+    }
+
+    .incidencias-btn-container {
+      position: fixed;
+      top: 24px;
+      right: 32px;
+      z-index: 10;
+    }
+
+    .incidencias-btn {
+      background: #ffc677;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      padding: 0.6rem 1.2rem;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      transition: background 0.2s;
+    }
+
+    .incidencias-btn:hover {
+      background: #ffb01c;
+    }
+
+    .main-content {
+      display: flex;
+      gap: 2rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: flex-start;
+      margin-top: 80px; /* espacio para las notificaciones */
+      padding: 2rem 1rem;
+      width: 100%;
+    }
+
+    .form-container {
+      background: #fff3e2;
+      padding: 2rem 2.5rem;
+      border-radius: 8px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+      min-width: 300px;
+      max-width: 400px;
+      flex: 1;
+    }
+
+    .form-group {
+      margin-bottom: 1.2rem;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 0.4rem;
+      font-weight: 500;
+      color: #3a3a3a;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 0.5rem;
+      border: 1px solid #332d2d;
+      border-radius: 4px;
+      font-size: 1rem;
+      background: #a5a5a5;
+      color: #3d3d3d;
+    }
+
+    input::placeholder {
+      color: #666464;
+      opacity: 0.7;
+    }
+
+    button[type="submit"] {
+      width: 100%;
+      padding: 0.7rem;
+      background: #2c2a2a;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      font-size: 1rem;
+      cursor: pointer;
+      font-weight: bold;
+      margin-top: 0.5rem;
+      transition: background 0.2s;
+    }
+
+    button[type="submit"]:hover {
+      background: #1a1919;
+    }
+
+    .tabla-scroll {
+      max-height: 300px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      background: #fff3e2;
+      border-radius: 8px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.13);
+      min-width: 340px;
+      max-width: 420px;
+      flex: 1;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+
+    th, td {
+      padding: 0.75rem 1.2rem;
+      text-align: left;
+    }
+
+    th {
+      background: #ffc677;
+      color: #2c2a2a;
+      font-weight: bold;
+      border-bottom: 2px solid #ffb01c;
+    }
+
+    td {
+      background: #fff;
+      color: #3a3a3a;
+      border-bottom: 1px solid #e6c7a2;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    #tablaEmpleados {
+      font-size: 1rem;
+    }
+
+    @media (max-width: 768px) {
+      .main-content {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .form-container, .tabla-scroll {
+        max-width: 90%;
+      }
+
+      .incidencias-btn-container {
+        top: 10px;
+        right: 10px;
+      }
+    }
+
+  </style>
+</head>
+<body>
+    <center>
+  <!-- Notificaciones -->
+  <div id="notificaciones" style="display:none;">Notificación de ejemplo</div>
+    </center>
+  <!-- Botón de incidencias -->
+  <div class="incidencias-btn-container">
+    <a href="incidencias.html">
+      <button class="incidencias-btn" type="button">Ir a Incidencias</button>
+    </a>
+  </div>
+
+  <!-- Contenido principal -->
+  <div class="main-content">
+    <div class="form-container">
+      <form>
+        <h2>Formulario de Empleado</h2>
+        <div class="form-group">
+          <label for="fecha_ingreso">Fecha de Ingreso</label>
+          <input type="date" id="fecha_ingreso" name="fecha_ingreso" required>
+        </div>
+        <div class="form-group">
+          <label for="nombre_completo">Nombre Completo</label>
+          <input type="text" id="nombre_completo" name="nombre_completo" required>
+        </div>
+        <div class="form-group">
+          <label for="puesto">Puesto</label>
+          <select id="puesto" name="puesto" required>
+            <option value="">Seleccione...</option>
+            <option value="CH">CH</option>
+            <option value="CH-B">CH-B</option>
+            <option value="CH-A">CH-A</option>
+            <option value="CH-AA">CH-AA</option>
+            <option value="AU">AU</option>
+            <option value="AU-B">AU-B</option>
+            <option value="AU-A">AU-A</option>
+            <option value="AU-AA">AU-AA</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="estatus">Estatus</label>
+          <select id="estatus" name="estatus" required>
+            <option value="">Seleccione...</option>
+            <option value="a_prueba">A Prueba</option>
+            <option value="base">Base</option>
+          </select>
+        </div>
+        <button type="submit">Enviar</button>
+      </form>
+    </div>
+
+    <div class="tabla-scroll">
+      <table id="tablaEmpleados">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Nombre completo</th>
+            <th>Puesto</th>
+            <th>Estatus</th>
+          </tr>
+        </thead>
+        <tbody><!-- el JS inyectará filas aquí --></tbody>
+      </table>
+    </div>
+  </div>
+
+  <p id="mensaje" class="oculto"></p>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="formulario4.js"></script>
+</body>
+</html>

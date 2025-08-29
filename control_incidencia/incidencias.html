@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Buscar Pedido</title>
+  <link rel="stylesheet" href="css/sti.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+  <style>
+
+
+    h1, h3 {
+      text-align: center;
+    }
+
+    .center-buttons {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    #pedidoForm {
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    #pedidoForm input, #pedidoForm button {
+      padding: 8px;
+      font-size: 16px;
+    }
+
+    .tabla-scroll {
+      overflow-y: auto;
+      max-height: 300px;
+      margin: 10px auto;
+      background: #969696;
+      border-radius: 10px;
+      width: 95%;
+      max-width: 420px;
+    }
+
+    #tablaEmpleados {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    #tablaEmpleados th, #tablaEmpleados td {
+      padding: 10px;
+      text-align: left;
+    }
+
+    #tablaEmpleados th {
+      background: #ffc677;
+      color: #7a7a7a;
+    }
+
+    #tablaEmpleados td {
+      background: #757373;
+      border-bottom: 1px solid #e6c7a2;
+    }
+
+    button {
+      padding: 10px 15px;
+      background: #ffac3b;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #ffb84d;
+    }
+
+    form {
+      margin: 15px auto;
+      padding: 10px;
+      background: #686868;
+      border-radius: 10px;
+      max-width: 500px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    form input, form select {
+      width: 100%;
+      padding: 8px;
+      margin: 5px 0 15px;
+      font-size: 16px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+
+    #additional-data-form, #additional-data-emp {
+      display: none;
+    }
+
+    @media (min-width: 768px) {
+      .center-buttons {
+        flex-direction: row;
+        justify-content: center;
+      }
+
+      form {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="tabla-scroll">
+    <table id="tablaEmpleados">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Nombre completo</th>
+          <th>Puesto</th>
+        </tr>
+      </thead>
+      <tbody><!-- JS inyectará filas aquí --></tbody>
+    </table>
+  </div>
+
+  <h1>Incidencias</h1>
+  <div style="text-align:center;">
+    <button class="color" onclick="window.location.href='index.html'">Inicio 🏠</button>
+  </div>
+
+  <form id="pedidoForm">
+    <label for="id_incidencias">ID Empleado:</label>
+    <input type="text" id="id_incidencias" name="id_incidencias" required>
+    <button type="submit">Buscar</button>
+  </form>
+
+  <div class="center-buttons">
+    <button id="btn-todas-excel">📁 Descargar todas las incidencias (Excel)</button>
+    <button id="btn-por-empleado-excel">📥 Descargar por empleado (Excel)</button>
+    <button id="btn-nueva-incidencia">➕ Nueva Incidencia</button>
+    <button id="btn-nueva-actualiza_emp">🛠 Actualizar datos del empleado</button>
+  </div>
+
+  <div id="result"></div>
+
+  <!-- FORMULARIO: NUEVA INCIDENCIA -->
+  <div id="additional-data-form">
+    <form id="additionalDataForm">
+      <h3>Ingresar Nueva Incidencia</h3>
+      <label for="incidencia">Tipo de Incidencia:</label>
+      <select id="incidencia" name="incidencia" required>
+        <option value=""></option>
+        <option value="Falta">Falta</option>
+        <option value="Permiso con goce">Permiso con goce</option>
+        <option value="Permiso sin goce">Permiso sin goce</option>
+        <option value="Vacaciones">Vacaciones</option>
+      </select>
+
+      <div id="campoDias" style="display: none;">
+        <label for="diasPermitidos">Cantidad de días permitidos:</label>
+        <input type="number" id="diasPermitidos" name="diasPermitidos" min="1" required>
+      </div>
+
+      <label for="programo_select">¿Lo programó con anticipación?</label>
+      <select id="programo_select" name="programo" required>
+        <option value=""></option>
+        <option value="Si">Si</option>
+        <option value="No">No</option>
+      </select>
+
+      <label for="permiso_select">¿Quién otorgó el permiso?</label>
+      <select id="permiso_select" name="permiso" required>
+        <option value=""></option>
+        <option value="Julio Carballedy">Julio Carballedy</option>
+        <option value="Alejandro Perez">Alejandro Perez</option>
+        <option value="Sergio García">Sergio García</option>
+        <option value="Otro">Otro</option>
+      </select>
+
+      <label for="id_empleado">ID del Empleado:</label>
+      <input id="id_empleado" name="id_empleado" type="number" required>
+      <button type="submit">Subir Nueva Incidencia</button>
+    </form>
+  </div>
+
+  <!-- FORMULARIO: ACTUALIZAR EMPLEADO -->
+  <div id="additional-data-emp">
+    <form id="additionalDataEmp">
+      <h3>Actualizar Datos del Empleado</h3>
+      <label for="id_incidencia">ID Empleado:</label>
+      <input type="number" id="id_incidencia" name="id_incidencia" required>
+
+      <label for="puesto">Puesto:</label>
+      <select id="puesto" name="puesto" required>
+        <option value="">Seleccione...</option>
+        <option value="CH">CH</option>
+        <option value="CH-B">CH-B</option>
+        <option value="CH-A">CH-A</option>
+        <option value="CH-AA">CH-AA</option>
+        <option value="AU">AU</option>
+        <option value="AU-B">AU-B</option>
+        <option value="AU-A">AU-A</option>
+        <option value="AU-AA">AU-AA</option>
+      </select>
+
+      <label for="estatus">Estatus:</label>
+      <select id="estatus" name="estatus" required>
+        <option value="">Seleccione...</option>
+        <option value="baja">Baja</option>
+        <option value="base">Base</option>
+      </select>
+
+      <button type="submit">Actualizar datos</button>
+    </form>
+  </div>
+
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
+  <script src="js/ingdatos4.js"></script>
+
+  <script>
+    document.getElementById('btn-nueva-incidencia').addEventListener('click', function () {
+      const formIncidencia = document.getElementById('additional-data-form');
+      const formEmpleado = document.getElementById('additional-data-emp');
+      formIncidencia.style.display = formIncidencia.style.display === 'none' ? 'block' : 'none';
+      if (formIncidencia.style.display === 'block') formEmpleado.style.display = 'none';
+    });
+
+    document.getElementById('btn-nueva-actualiza_emp').addEventListener('click', function () {
+      const formEmpleado = document.getElementById('additional-data-emp');
+      const formIncidencia = document.getElementById('additional-data-form');
+      formEmpleado.style.display = formEmpleado.style.display === 'none' ? 'block' : 'none';
+      if (formEmpleado.style.display === 'block') formIncidencia.style.display = 'none';
+    });
+
+    // Validación para campos numéricos positivos
+    document.getElementById("id_empleado").addEventListener("input", function () {
+      if (parseInt(this.value) <= 0) this.value = "";
+    });
+    document.getElementById("id_incidencia").addEventListener("input", function () {
+      if (parseInt(this.value) <= 0) this.value = "";
+    });
+  </script>
+
+</body>
+</html>
