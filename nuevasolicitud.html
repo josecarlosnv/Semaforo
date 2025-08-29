@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <link rel="stylesheet" href="css/still.css"> <!-- Enlace al archivo CSS -->
+  <title>Agregar pedidos</title>
+  <style>
+    .formulario {
+      display: none;
+
+    }
+
+    label {
+      display: block;
+      margin-top: 10px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 6px;
+      margin-top: 5px;
+      font-size: 14px;
+    }
+input[type="date"] {
+  user-select: none; /* Evita que el texto sea seleccionado al hacer click */
+  caret-color: transparent; /* Oculta el cursor de texto */
+}
+
+    /* Tamaño más pequeño para el input de cantidad */
+    input[name="cantidad"] {
+      width: 80px;
+      font-size: 16px;
+    }
+
+    /* Mejora visibilidad de las flechas en inputs numéricos */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: auto;
+      appearance: auto;
+    }
+
+    button {
+      margin-top: 15px;
+    }
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+}
+
+#encabezado {
+    position: relative;
+    width: 100%;
+    height: 120px;
+    background: #abd8ee;
+    overflow: hidden;
+}
+
+#encabezado::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: #72c4ee;
+    clip-path: polygon(0 0, 80% 0, 70% 100%, 0% 100%);
+    z-index: 1;
+}
+
+.linea {
+    position: absolute;
+    left: 60px;
+    border-radius: 4px;
+    z-index: 2;
+}
+
+.linea1 {
+    top: 20px;
+    width: 80%;
+    height: 10px;
+    background: #0077b6; /* azul fuerte */
+}
+
+.linea2 {
+    top: 40px;
+    width: 75%;
+    height: 8px;
+    background: #0096c7; /* azul medio */
+}
+
+.linea3 {
+    top: 60px;
+    width: 70%;
+    height: 6px;
+    background: #00b4d8; /* azul claro */
+}
+
+.linea4 {
+    top: 80px;
+    width: 65%;
+    height: 4px;
+    background: #2ac8e7; /* celeste suave */
+}
+
+.texto-header {
+    position: absolute;
+    right: 30px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 3;
+    text-align: right;
+}
+
+.texto-header h5 {
+    text-align: center;
+    margin: 40px 0 auto;
+    font-size: 34px;
+    color: #111111;
+    text-shadow: 4px 4px 8px #eff1f1;
+    font-family: 'Cambria Bold', cursive;
+}
+
+
+
+.color{
+    top: 50%;
+    right: 30px;
+    background-color: #72c4ee; /* rosa coral */
+    color: white;
+    padding: 10px 20px;
+    font-size: 16px;
+    cursor: pointer;
+    border: 2px solid #a2d4ff; /* rosa claro pastel */
+    border-radius: 5px;
+}
+
+.color:hover {
+    background-color: #0056b3;
+}
+  </style>
+</head>
+<body>
+    <div id="Bienvenido">
+
+    <header id="encabezado">
+        <div class="linea linea1"></div>
+        <div class="linea linea2"></div>
+        <div class="linea linea3"></div>
+        <div class="linea linea4"></div>
+        <div class="texto-header">
+            <h5>Pedido especial</h5>
+        </div>
+    </header>
+    <!-- Resto del contenido del body -->
+
+        <h5><button class="color" onclick="window.location.href='insertarplus.html'">Inicio 🏠</button></h5>
+
+    <h5 id="Bienvenido">Bienvenido(a), <span id="nombre-usuario"></span>!</h5> 
+    <h5>ID: <span id="id-usuario"></span></h5>
+
+
+
+  <button type="button" class="color" id="modoComplemento">Complemento a pedidos</button>   <div class="tooltip-container">
+                <div class="info-icon">i</div>
+                <div class="tooltip-text">Utilizalo para agregar productos asociados a un pedido ya existente(ejemplo: herrajes, pegado de marmol, etc).</div>
+              </div> <br><br><br>
+  <button type="button" class="color" id="modoMovimiento">Movimiento de sucursales</button> <div class="tooltip-container">
+                <div class="info-icon">i</div>
+                <div class="tooltip-text">Utilizalo para programar movimientos en sucursal (OI, SAL, EAL, DECO, MEMO, ETC.).</div>
+              </div> <br><br><br>
+  <button type="button" class="color" id="modoRecoleccion">Recolección con proveedor</button> <div class="tooltip-container">
+                <div class="info-icon">i</div>
+                <div class="tooltip-text">Utilizalo cuando quieras programar algun movimiento con proveedor.</div>
+              </div> <br><br><br>
+<button type="button" class="color" id="modoPiso">Recolectar en piso</button>
+<div class="tooltip-container">
+  <div class="info-icon">i</div>
+  <div class="tooltip-text">
+    Solamente usa este apartado si los productos de un pedido que programarás se recolectarán en tienda.
+  </div>
+</div>
+<br><br><br>
+
+<form method="post" action="php/php_recolectar/guardar_pedido.php">
+  <div id="formComplemento" class="formulario">
+    <h3>Agrega un complemento a un pedido ya existente</h3>
+    <label>Folio del pedido asociado: <input type="text" name="folio" onkeydown="return event.key !== ' ';" 
+    onpaste="setTimeout(() => this.value = this.value.replace(/\\s/g, ''), 0);"></label>
+    <label>Codigo del producto en caso de tener, de lo contrario CGK/CGK segun aplica: <input type="text" name="clave"></label>
+    <label>Cantidad: <input type="number"  name="cantidad" min="1"></label>
+    <label>Productos: <input type="text" name="productos"></label>  
+    <label>Descripción: <input type="text" name="descripcion"></label>
+<button class="color" type="button" onclick="confirmarEnvio(this)" name="enviar_complemento">Enviar complemento</button>
+<!-- Igual para los otros formularios -->
+  </div>
+</form>
+
+
+<form method="post" action="php/php_recolectar/guardar_pedido.php">
+  <!-- FORMULARIO 2: Movimiento de sucursales -->
+  <div id="formMovimiento" class="formulario">
+    <h3>Movimiento entre sucursales</h3>
+    <label>Folio unico: <input type="text" name="folio" onkeydown="return event.key !== ' ';" 
+    onpaste="setTimeout(() => this.value = this.value.replace(/\\s/g, ''), 0);"></label>
+    <label>Clave (automática): <input type="text" value="movimiento sucursal" readonly></label>
+    <label>Sucursal: <input type="text" name="sucursal"></label>
+    <label>Tipo de movimiento:
+      <select name="tipo_movimiento">
+        <option>Recolección</option>
+        <option>Entrega</option>
+        <option>Entrega y recolección</option>
+      </select>
+    </label>
+<button class="color" type="button" onclick="confirmarEnvio(this)" name="subir_movimiento">Subir Movimiento</button>
+<!-- Igual para los otros formularios -->
+  </div>
+</form>
+
+<form method="post" action="php/php_recolectar/guardar_pedido.php">
+  <!-- FORMULARIO 3: Recolección con proveedor -->
+  <div id="formRecoleccion" class="formulario">
+    <h3>Recolección de proveedor</h3>
+    <label>Folio unico: <input type="text" name="folio" onkeydown="return event.key !== ' ';" 
+    onpaste="setTimeout(() => this.value = this.value.replace(/\\s/g, ''), 0);"></label>
+    <label>Proveedor: <input type="text" name="proveedor"></label>
+    <label>Tipo de movimiento:
+      <select name="tipo_recoleccion">
+        <option>Recolección</option>
+        <option>Entrega</option>
+        <option>Entrega y recolección</option>
+      </select>
+    </label>
+<button class="color" type="button" onclick="confirmarEnvio(this)" name="recolectar_proveedor">Recolectar con proveedor</button>
+  </div>
+</form>
+
+<form method="post" action="php/php_recolectar/guardar_pedido.php">
+  <div id="formPiso" class="formulario" style="display:none;">
+    <h3>Recolectar en piso</h3>
+    <label>Folio del pedido: <input type="text" name="folio_piso" required onkeydown="return event.key !== ' ';" 
+    onpaste="setTimeout(() => this.value = this.value.replace(/\\s/g, ''), 0);"></label>
+    <label>Productos a recolectar en tienda:    (Revisa el icono) <div class="tooltip-container">
+                <div class="info-icon">i</div>
+                <div class="tooltip-text">Ejemplo: GRAKA MESA AUXILIAR LATERAL-POL /  MIKA MESA DE CENTRO-MET.</div> </div>
+                <input type="text" name="productos_piso" required></label>
+    <button class="color" type="button" onclick="confirmarEnvio(this)" name="recolectar_piso">Recolectar en piso</button>
+  </div>
+</form>
+
+<script>
+document.addEventListener("DOMContentLoaded", async function() {
+    const respon = await fetch("php/php_ingdatos/inicioplus.php"); 
+    const da = await respon.json();
+    
+    if (!da.auth || da.rol !== "Insertar+") {
+        alert(`Acceso denegado. Tu rol es: ${da.rol || "No definido"}`);
+        window.location.href = "index.html";
+        return;
+    }
+
+    document.getElementById("nombre-usuario").textContent = da.username;
+    document.getElementById("id-usuario").textContent = da.id;
+
+});
+    document.querySelectorAll('input[type="date"]').forEach(input => {
+    input.addEventListener('mousedown', function (e) {
+      e.preventDefault(); // Evita el texto seleccionado automáticamente
+      this.showPicker?.(); // Abre el calendario (si el navegador lo soporta)
+    });
+  });
+  const btnComplemento = document.getElementById('modoComplemento');
+  const btnMovimiento = document.getElementById('modoMovimiento');
+  const btnRecoleccion = document.getElementById('modoRecoleccion');
+
+  const formComplemento = document.getElementById('formComplemento');
+  const formMovimiento = document.getElementById('formMovimiento');
+  const formRecoleccion = document.getElementById('formRecoleccion');
+const btnPiso = document.getElementById('modoPiso');
+const formPiso = document.getElementById('formPiso');
+
+function mostrarFormulario(formularioMostrado) {
+  formComplemento.style.display = 'none';
+  formMovimiento.style.display = 'none';
+  formRecoleccion.style.display = 'none';
+  formPiso.style.display = 'none'; // nuevo
+
+  formularioMostrado.style.display = 'block';
+}
+
+btnPiso.addEventListener('click', () => {
+  mostrarFormulario(formPiso);
+});
+
+
+  btnComplemento.addEventListener('click', () => {
+    mostrarFormulario(formComplemento);
+  });
+
+  btnMovimiento.addEventListener('click', () => {
+    mostrarFormulario(formMovimiento);
+  });
+
+  btnRecoleccion.addEventListener('click', () => {
+    mostrarFormulario(formRecoleccion);
+  });
+</script>
+<script>
+function confirmarEnvio(boton) {
+  const formulario = boton.closest('form');
+
+  // Crear input hidden que simula el botón presionado
+  const nombreBoton = boton.name;
+  const hiddenInput = document.createElement('input');
+  hiddenInput.type = 'hidden';
+  hiddenInput.name = nombreBoton;
+  hiddenInput.value = '1';
+  formulario.appendChild(hiddenInput);
+
+  Swal.fire({
+    title: '¿Estás seguro?',
+    text: "¿La información es correcta y deseas subirla?",
+    icon: 'question',
+    showCancelButton: true,
+    confirmButtonColor: '#3085d6',
+    cancelButtonColor: '#d33',
+    confirmButtonText: 'Sí, enviar',
+    cancelButtonText: 'Cancelar'
+  }).then((result) => {
+    if (result.isConfirmed) {
+      formulario.submit();
+    } else {
+      // Limpiamos si se cancela
+      hiddenInput.remove();
+    }
+  });
+}
+
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const params = new URLSearchParams(window.location.search);
+  if (params.has('exito')) {
+    let mensaje = '';
+    switch (params.get('exito')) {
+      case 'complemento':
+        mensaje = 'El complemento fue guardado correctamente.';
+        break;
+      case 'movimiento':
+        mensaje = 'El movimiento de sucursal fue registrado.';
+        break;
+      case 'recoleccion':
+        mensaje = 'La recolección con proveedor fue guardada.';
+        break;
+      case 'piso':
+        mensaje = 'La información para recolección en piso fue guardada.';
+        break;
+      case 'update_piso':
+        mensaje = 'La información del pedido fue actualizada correctamente.';
+        break;
+
+    }
+
+    if (mensaje) {
+      Swal.fire({
+        icon: 'success',
+        title: '¡Éxito!',
+        text: mensaje,
+        confirmButtonText: 'Aceptar'
+      });
+    }
+
+    // Elimina el parámetro para que no vuelva a mostrar el mensaje
+    history.replaceState(null, '', location.pathname);
+  }
+});
+</script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const params = new URLSearchParams(window.location.search);
+
+    if (params.has('error') && params.get('error') === 'folio_usado') {
+      Swal.fire({
+        icon: 'error',
+        title: 'Folio duplicado',
+        text: 'Este folio ya fue usado anteriormente. Por favor, elige otro.',
+        confirmButtonText: 'Aceptar'
+      });
+      history.replaceState(null, '', location.pathname); // Limpia la URL
+    }
+  });
+</script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const params = new URLSearchParams(window.location.search);
+
+    if (params.has('confirmar_update_piso')) {
+      const folio = params.get('folio_piso');
+      const productos = params.get('productos_piso');
+
+      Swal.fire({
+        title: 'Este pedido ya tiene información',
+        text: '¿Deseas actualizar los productos de recolección en piso?',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Sí, actualizar',
+        cancelButtonText: 'Cancelar'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          // Redirige a PHP con parámetros para actualizar
+          window.location.href = `php/php_recolectar/actualizar_piso.php?folio_piso=${encodeURIComponent(folio)}&productos_piso=${encodeURIComponent(productos)}`;
+        } else {
+          // Limpia URL
+          history.replaceState(null, '', location.pathname);
+        }
+      });
+    }
+  });
+</script>
+
+</body>
+</html>

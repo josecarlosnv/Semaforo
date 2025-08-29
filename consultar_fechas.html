@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buscar Pedido</title>
+    <link rel="stylesheet" href="css/stylead.css"> <!-- Enlace al archivo CSS -->
+    <!--diseño alert-->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css"> <!-- Enlace a jQuery UI CSS -->
+
+
+</head>
+<style>
+/* Contenedor con ancho fijo y centrado */
+.campo-fecha {
+  max-width: 500px;
+  width: 100%;
+  margin: 20px auto;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Estilo común para label e input */
+.campo-fecha label,
+.campo-fecha input {
+  width: 100%;
+  box-sizing: border-box;
+  font-size: 16px;
+  padding: 10px;
+  border: 2px solid #ccc;
+  border-radius: 6px;
+  background-color: #726e6e;
+  margin-bottom: 10px;
+}
+
+/* Estilo para el calendario (datepicker) */
+.ui-datepicker {
+  width: 100% !important;
+  max-width: 500px !important;
+  box-sizing: border-box;
+  padding: 20px !important;
+  font-size: 16px;
+  border-radius: 6px;
+  box-shadow: 0 0 15px rgba(0, 0, 0, 0.2);
+}
+
+/* Día habilitado (verde) */
+.date-enabled a {
+  background-color: #4CAF50 !important;
+  color: white !important;
+  border-radius: 10%;
+}
+
+/* Día deshabilitado (rojo y desactivado) */
+.date-disabled a {
+  background-color: #ff4d4d !important;
+  color: white !important;
+  border-radius: 10%;
+  pointer-events: none;
+  opacity: 0.6;
+}
+
+/* Responsive para móviles */
+@media (max-width: 600px) {
+  .campo-fecha {
+    max-width: 100%;
+    padding: 0 10px;
+  }
+
+  .ui-datepicker {
+    max-width: 100% !important;
+    font-size: 14px;
+  }
+}
+</style>
+
+
+<body>   
+    <h1>Calendario al momento</h1>
+    <h4>Recuerda que la disponibilidad de dias puede variar al momento de tu programación</h4>
+    <div class="campo-fecha" style="max-width: 500px; margin: auto;">
+    <label for="fecha_nueva">Fecha:     ("Da click aquí")</label>
+    <input type="text" id="fecha_nueva" name="fecha_nueva" autocomplete="off" required><br>
+</div>
+
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
+
+    <script>
+function actualizarFechasRestringidas() {
+    $.ajax({
+        url: 'php/php_ingdatos/check_date.php',
+        method: 'GET',
+        dataType: 'json',
+        success: function (data) {
+            if (data.error) {
+                console.error('Error desde el servidor:', data.error);
+            } else {
+                fechasRestringidas = data;
+
+                // Refresca el datepicker inmediatamente cuando las fechas se actualizan
+                $("#fecha").datepicker("refresh");
+                $("#fecha_nueva").datepicker("refresh");
+            }
+        },
+        error: function (xhr, status, error) {
+            console.error('Error en la solicitud AJAX:', error);
+        }
+    });
+}
+
+
+    const diasFeriados = [
+        '2024-01-01', // Año Nuevo
+        '2024-02-05', // Día de la Constitución
+        '2024-03-18', // Natalicio de Benito Juárez
+        '2024-05-01', // Día del Trabajo
+        '2024-09-16', // Día de la Independencia
+        '2024-11-20', // Día de la Revolución Mexicana
+        '2024-12-25', // Navidad
+        // Agrega más días feriados según corresponda
+    ];
+
+    let fechasRestringidas = [];
+
+
+    // Función para comprobar si una fecha está restringida
+    function isDateDisabled(date) {
+        const dateString = $.datepicker.formatDate('yy-mm-dd', date);
+        const hoy = new Date();
+
+        // Normalizamos la fecha actual para eliminar las horas, minutos y segundos
+        hoy.setHours(0, 0, 0, 0);
+
+        const diffInMs = date - hoy;
+        let diffInHours = diffInMs / (1000 * 60 * 72);
+
+        const isSunday = date.getDay() === 0;
+        const isRestricted = fechasRestringidas.includes(dateString);
+
+        // Verificamos si dentro de las próximas 72 horas hay un domingo
+        let tempDate = new Date(hoy);
+        let sundayWithin72Hours = false;
+
+        for (let i = 0; i <= 3; i++) { // Revisamos los próximos 3 días (72 horas)
+            tempDate.setDate(tempDate.getDate() + 1);
+            if (tempDate.getDay() === 0) { // Si es domingo
+                sundayWithin72Hours = true;
+                break;
+            }
+        }
+
+        // Si hay un domingo dentro de las 72 horas, agregamos 24 horas adicionales al cálculo
+        if (sundayWithin72Hours) {
+            diffInHours -= 24; // Descontamos 24 horas para ignorar el domingo
+        }
+
+        if (diasFeriados.includes(dateString) || diffInHours < 72 || date < hoy || isSunday || isRestricted) {
+            return [false, "date-disabled", "Día no disponible"];
+        } else {
+            return [true, "date-enabled", "Día disponible"];
+        }
+    }
+
+    // Configuración en español para el calendario
+    $.datepicker.setDefaults($.datepicker.regional['es']);
+    $.datepicker.regional['es'] = {
+        closeText: 'Cerrar',
+        prevText: '< Ant',
+        nextText: 'Sig >',
+        currentText: 'Hoy',
+        monthNames: ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+            'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'],
+        monthNamesShort: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun',
+            'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'],
+        dayNames: ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'],
+        dayNamesShort: ['Dom', 'Lun', 'Mar', 'Mié', 'Juv', 'Vie', 'Sáb'],
+        dayNamesMin: ['Do', 'Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sa'],
+        weekHeader: 'Sm',
+        firstDay: 1,
+        isRTL: false,
+        showMonthAfterYear: false,
+        yearSuffix: ''
+    };
+    $.datepicker.setDefaults($.datepicker.regional['es']);
+
+function crearDatepickerPersonalizado(selector) {
+    $(selector).datepicker({
+        beforeShowDay: function (date) {
+            return isDateDisabled(date);
+        },
+        dateFormat: 'yy-mm-dd'
+    });
+}
+// Cargar fechas restringidas al inicio
+actualizarFechasRestringidas();
+
+// Aplica individualmente a cada campo
+crearDatepickerPersonalizado("#fecha");
+crearDatepickerPersonalizado("#fecha_nueva");
+
+
+
+setInterval(function () {
+    actualizarFechasRestringidas();
+
+    // Detecta cuál está visible y tiene el foco, y refresca ese primero
+    const fechaVisible = $("#fecha").datepicker("widget").is(":visible");
+    const fechaNuevaVisible = $("#fecha_nueva").datepicker("widget").is(":visible");
+
+    if (fechaVisible && fechaNuevaVisible) {
+        // Si ambos están abiertos (raro, pero posible), refresca el activo
+        if (document.activeElement.id === "fecha") {
+            $("#fecha_nueva").datepicker("refresh");
+            $("#fecha").datepicker("refresh");
+        } else {
+            $("#fecha").datepicker("refresh");
+            $("#fecha_nueva").datepicker("refresh");
+        }
+    } 
+
+}, 20000);
+
+
+    </script>
+</body>
+</html>

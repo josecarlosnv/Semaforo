@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buscar Pedido</title>
+    <link rel="stylesheet" href="css/stylead.css"> <!-- Enlace al archivo CSS -->
+    <!--diseño alert-->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css"> <!-- Enlace a jQuery UI CSS -->
+
+
+</head>
+<body>
+    
+    <header id="encabezado">
+        <div class="linea linea1"></div>
+        <div class="linea linea2"></div>
+        <div class="linea linea3"></div>
+        <div class="linea linea4"></div>
+        <div class="texto-header">
+            <h5>Recolección de pedidos</h5>
+        </div>
+    </header>
+    <!-- Agrega el CDN de Font Awesome en el encabezado -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <!-- Ícono de campana para notificaciones -->
+    <div id="iconoNotificaciones" class="campana" onclick="toggleNotificaciones()">
+        <span id="puntoRojo" class="punto"></span> <!-- Punto rojo para indicar nueva notificación -->
+        <i class="fas fa-bell"></i> <!-- Ícono de campana -->
+    </div>
+
+    <!-- Contenedor de notificaciones oculto inicialmente -->
+    <div id="notificaciones" class="notificaciones" style="display: none;"></div>
+    <style>
+/* Additional data form */
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+}
+
+
+
+#encabezado {
+    position: relative;
+    width: 100%;
+    height: 120px;
+    background: #f58891;
+    overflow: hidden;
+}
+
+#encabezado::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: #ee727c;
+    clip-path: polygon(0 0, 80% 0, 70% 100%, 0% 100%);
+    z-index: 1;
+}
+
+.linea {
+    position: absolute;
+    left: 60px;
+    border-radius: 4px;
+    z-index: 2;
+}
+
+.linea1 {
+    top: 20px;
+    width: 80%;
+    height: 10px;
+    background: #b60000; /* azul fuerte */
+}
+
+.linea2 {
+    top: 40px;
+    width: 75%;
+    height: 8px;
+    background: #af2323; /* azul medio */
+}
+
+.linea3 {
+    top: 60px;
+    width: 70%;
+    height: 6px;
+    background: #cf4242; /* azul claro */
+}
+
+.linea4 {
+    top: 80px;
+    width: 65%;
+    height: 4px;
+    background: #db5d5d; /* celeste suave */
+}
+
+.texto-header {
+    position: absolute;
+    right: 30px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 3;
+    text-align: right;
+}
+
+.texto-header h5 {
+    text-align: center;
+    margin: 40px 0 auto;
+    font-size: 34px;
+    color: #111111;
+    text-shadow: 4px 4px 8px #eff1f1;
+    font-family: 'Cambria Bold', cursive;
+}
+
+
+.color{
+    top: 50%;
+    right: 30px;
+    background-color: #ee727c; /* rosa coral */
+    color: white;
+    padding: 10px 20px;
+    font-size: 16px;
+    cursor: pointer;
+    border: 2px solid #ff9aa2; /* rosa claro pastel */
+    border-radius: 5px;
+}
+
+.color:hover {
+    background-color: #0056b3;
+}
+    </style>
+
+    <script>
+        let hayNotificacionesNuevas = false;
+
+        function cargarNotificaciones() {
+            fetch('php/php_ingdatos/notificaciones.php')
+                .then(response => response.text())
+                .then(data => {
+                    document.getElementById('notificaciones').innerHTML = data;
+                    // Mostrar el punto rojo si hay nuevas notificaciones
+                    if (data.includes("li")) {
+                        hayNotificacionesNuevas = true;
+                        document.getElementById('puntoRojo').style.display = "block";
+                    } else {
+                        hayNotificacionesNuevas = false;
+                        document.getElementById('puntoRojo').style.display = "none";
+                    }
+                });
+        }
+
+        // Mostrar/ocultar el contenedor de notificaciones
+        function toggleNotificaciones() {
+            const notificaciones = document.getElementById('notificaciones');
+            if (notificaciones.style.display === "none") {
+                notificaciones.style.display = "block";
+                if (hayNotificacionesNuevas) {
+                    document.getElementById('puntoRojo').style.display = "none"; // Ocultar punto rojo al abrir
+                    hayNotificacionesNuevas = false;
+                }
+            } else {
+                notificaciones.style.display = "none";
+            }
+        }
+
+        // Cargar las notificaciones cada 10 segundos
+        setInterval(cargarNotificaciones, 10000);
+
+        // Cargar notificaciones al inicio
+        cargarNotificaciones();
+    </script>
+
+<center>
+    <button id="btnAbrir">Consolidar Pedido</button>
+    <div id="modal" class="modal">
+      <div class="modal-content">
+        <span class="close">&times;</span>
+        <h2>Gestión de Consolidados</h2>
+
+        <label  id="Inicioh">Selecciona La Accion Que Quieres Ejecutar:</label>
+        <label  id="Buscarh">Busca un pedido: ingresa el ID que deseas consultar y haz clic en "Buscar"</label>
+        <label id="Eliminarh">Ingresa el ID del pedido que deseas Eliminar. Ten en cuenta que se eliminarán todas las consolidaciones asociadas a ese pedido.</label> 
+        <label id="Guardarh">Agrega aquí todos los pedidos que quieres consolidar. Si alguno ya fue consolidado antes, tendrás que actualizarlo.</label>
+        <label id="Actualizah">Actualiza un campo de un grupo de pedidos consolidados o agrega uno nuevo</label>
+
+        <div id="accionesExternas">
+          <button id="modoGuardar">Crear Nuevos Consolidados</button>
+          <button id="modoBuscar">Buscar Pedidos Consolidados</button>
+          <button id="modoActualizar">Modificar Consolidados</button>
+          <button id="modoEliminar">Eliminar Consolidaciones Previas</button>
+        </div>
+  
+        <div id="consolidadoForm">
+          <div id="campoIdPedido">
+            <label>ID Pedido:</label>
+            <input type="text" id="id_pedid" onkeydown="return event.key !== ' ';" 
+    onpaste="setTimeout(() => this.value = this.value.replace(/\\s/g, ''), 0);"><br>
+            <button id="btnBuscar">Buscar</button>
+
+          </div>
+  
+          <div id="camposConsolidados">
+            <label>Consolidado 1:</label> <input type="text" id="id_consolidado1"><br>
+            <label>Consolidado 2:</label> <input type="text" id="id_consolidado2"><br>
+            <label>Consolidado 3:</label> <input type="text" id="id_consolidado3"><br>
+            <label>Consolidado 4:</label> <input type="text" id="id_consolidado4"><br>
+            <label>Consolidado 5:</label> <input type="text" id="id_consolidado5"><br>
+            <label>Consolidado 6:</label> <input type="text" id="id_consolidado6"><br>
+          </div>
+  
+          <div id="botonesAccion">
+            <button id="btnEliminar">Eliminar</button>
+            <button id="btnGuardar">Guardar</button>
+            <button id="btnActualizar">Actualizar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </center>
+        <h5><button class="color" onclick="window.location.href='insertarplus.html'">Inicio 🏠</button></h5>
+
+  
+    <h1>Buscar Pedido</h1>
+    <div id="Bienvenido">
+    <h5 id="Bienvenido">Bienvenido(a), <span id="nombre-usuario"></span>!</h5> 
+    <h5>ID: <span id="id-usuario"></span></h5>
+
+    </div>
+    <form id="pedidoForm">
+        <label for="id_pedido">ID Pedido:</label>
+        <input type="text" id="id_pedido" name="id_pedido" required onkeydown="return event.key !== ' ';" 
+    onpaste="setTimeout(() => this.value = this.value.replace(/\\s/g, ''), 0);">
+        <button class="color" type="submit">Buscar</button>
+    </form>
+    <div id="texto" style="display:none">
+        <h1>Selecciona los productos que quieras programar:</h1><br>
+        <h4>Nota: Si los productos estan en un color que no sea verde, no podras Recolectar, puesto que se requiere una entrega Previa</h4>
+    </div>
+    <div id="result"></div>
+    <div style="display: flex; justify-content: center;">
+
+        <button type="button" id="select-all-checkboxes" class="color" style="display:none;">Seleccionar Todos</button>
+    </div>
+
+
+
+    <h2>Pedidos seleccionados</h2>
+
+    <div style="display: flex; justify-content: center;">
+        <button class="color" id="clear-cloned" style="display:none;">Limpiar Pedidos</button>
+    </div>
+
+
+    <table id="selected-orders" border="1"></table>
+
+    <div id="additional-data-repro" style="display:none;">
+        <h3>Recolectar Pedido</h3>
+
+        <form id="reprogram-form">
+            <label for="motivo">Motivo de Recolección:</label>
+            <select id="motivo" name="motivo" required>
+                <option value="" disabled selected>Selecciona un motivo</option>
+                <option value="cancelacion">Cancelación</option>
+                <option value="reparacion">Reparación</option>
+                <option value="cambio_fisico">Cambio Físico</option>
+                <option value="profeco">Profeco</option>
+                <option value="Recoleccion Prestamo">Recoleccion Prestamo</option>
+
+            </select>
+
+            <label for="restriction">Restricciones en la Fecha de Recolección:</label>
+            <input type="text" id="restriction" name="restriction" required>
+
+            <label for="fecha_nueva">Asigna una Fecha Para Recolectar el Pedido:</label>
+        <input type="text" id="fecha_nueva" name="fecha_nueva" autocomplete="off" required 
+        onkeydown="return false;" 
+        onpaste="return false;"><br>
+            <button class="color" type="submit">Ingresar</button>
+        </form>
+    </div>
+
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
+    <script src="js/reco_admin1.js"></script>
+</body>
+</html>

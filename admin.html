@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendario 2024</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <link rel="stylesheet" href="css/styleadd.css"> <!-- Enlace al archivo CSS -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <style>
+        /* Estilo básico para el calendario */
+        .calendar {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .selected {
+            background-color: #4CAF50; /* Cambia el color según prefieras */
+            color: rgb(223, 213, 213);
+        }
+        .month {
+            width: 50%;
+            margin: 10px;
+        }
+        .month table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .month th, .month td {
+            border: 1px solid #3d3939;
+            padding: 5px;
+            text-align: center;
+        }
+        .month th {
+            background-color: #3b3434;
+        }
+        .month td.red button {
+            background-color: red;
+            color: rgb(54, 46, 46);
+        }
+        .month td button {
+            width: 100%;
+            height: 100%;
+            padding: 5px;
+            background-color: #272323;
+            border: none;
+            cursor: pointer;
+        }
+        .month td button:hover {
+            background-color: #252121;
+        }
+        #navigation {
+            margin: 20px;
+        }
+        #selected-date-container {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        #selected-date-conta {
+        margin-top: 20px;
+        text-align: center;
+        }
+        .selected{
+            padding: 10px;
+            font-size: 16px;
+            width: 50%;
+            text-align: center;
+            border: 1px solid #212381;
+        }
+        #selected-date {
+            padding: 10px;
+            font-size: 16px;
+            width: 50%;
+            text-align: center;
+            border: 1px solid #212381;
+        }
+
+        #selected-pedido {
+    padding: 10px;
+    font-size: 16px;
+    width: 50%;
+    text-align: center;
+    border: 1px solid #212381;
+}
+
+       #selected-order {
+    text-align: center; /* Centra el contenido dentro de este contenedor */
+    margin-top: 20px; /* Agrega un margen superior para separar de otros elementos */
+}
+
+#exportExcel {
+    display: block; /* Asegúrate de que el botón se comporte como un bloque */
+    margin: 20px auto; /* Centra el botón y agrega un margen superior e inferior */
+    padding: 10px 20px;
+    font-size: 16px;
+    cursor: pointer;
+    background-color: #4CAF50; /* Cambia el color de fondo si es necesario */
+    color: #fff; /* Cambia el color del texto si es necesario */
+    border: none;
+    border-radius: 5px;
+}
+
+#exportExcel:hover {
+    background-color: #45a049; /* Cambia el color al pasar el mouse sobre el botón */
+}
+        button.navigation {
+            padding: 10px 20px;
+            margin: 5px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        #additional-data-form {
+    background: #302d2b;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(250, 168, 17, 0.1);
+    padding: 20px;
+    margin: 20px auto;
+    max-width: 1000px;
+}
+        /* Estilo para los botones */
+        #decrementBtn, #incrementBtn {
+            width: 40px;
+            height: 40px;
+            background-color: #f0f0f0; /* Fondo gris claro */
+            border: 1px solid #ccc; /* Borde gris */
+            border-radius: 5px; /* Bordes ligeramente redondeados */
+            color: #333; /* Texto gris oscuro */
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s ease, border-color 0.3s ease; /* Suaviza los cambios de color */
+        }
+
+            /* Efecto al pasar el cursor */
+            #decrementBtn:hover, #incrementBtn:hover {
+                background-color: #e0e0e0; /* Fondo más oscuro en hover */
+                border-color: #999; /* Borde más oscuro en hover */
+            }
+
+        /* Estilo para el campo de entrada */
+        #progressValue {
+            width: 60px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            background-color: #fafafa;
+            color: #333;
+            margin: 0 5px; /* Espacio entre el campo y los botones */
+        }
+
+        /* Ajuste para dispositivos móviles */
+        @media (max-width: 600px) {
+            #decrementBtn, #incrementBtn, #progressValue {
+                width: 35px;
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <!-- Ícono de campana para notificaciones -->
+    <div id="iconoNotificaciones" class="campana" onclick="toggleNotificaciones()">
+        <span id="puntoRojo" class="punto"></span> <!-- Punto rojo para indicar nueva notificación -->
+        <i class="fas fa-bell"></i> <!-- Ícono de campana -->
+    </div>
+
+    <!-- Contenedor de notificaciones oculto inicialmente -->
+    <div id="notificaciones" class="notificaciones" style="display: none;"></div>
+    <style>
+        /* Estilos del ícono de la campana */
+        .campana {
+            position: absolute;
+            font-size: 2em;
+            cursor: pointer;
+            color: #333;
+            margin: 20px;
+        }
+
+        /* Punto rojo para notificación nueva */
+        .punto {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            height: 10px;
+            width: 10px;
+            background-color: red;
+            border-radius: 50%;
+            display: none; /* Oculto por defecto */
+        }
+
+        /* Estilos del contenedor de notificaciones */
+        .notificaciones {
+            background-color: #707a73;
+            border-radius: 10px;
+            box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2);
+            padding: 20px;
+            max-width: 400px;
+            margin: 20px auto;
+            font-family: Arial, sans-serif;
+            color: #333;
+            position: inherit;
+            right: 20px;
+            top: 60px;
+            display: none; /* Oculto por defecto */
+        }
+
+            /* Estilos para los mensajes de notificación */
+            .notificaciones ul {
+                list-style-type: none;
+                padding: 0;
+            }
+
+            .notificaciones li {
+                background-color: #a7db98;
+                border: 1px solid #ddd;
+                border-radius: 8px;
+                padding: 15px;
+                margin-bottom: 10px;
+            }
+            .boton-derecha {
+    top: 50%;
+    right: 30px;
+    background-color: #ee727c; /* rosa coral */
+    color: white;
+    padding: 10px 20px;
+    font-size: 16px;
+    cursor: pointer;
+    border: 2px solid #ff9aa2; /* rosa claro pastel */
+    border-radius: 5px;
+}
+
+.boton-derecha:hover {
+    background-color: #0056b3;
+}
+
+    </style>
+
+    <script>
+        let hayNotificacionesNuevas = false;
+
+        function cargarNotificaciones() {
+            fetch('php/php_ingdatos/notificaciones.php')
+                .then(response => response.text())
+                .then(data => {
+                    document.getElementById('notificaciones').innerHTML = data;
+                    // Mostrar el punto rojo si hay nuevas notificaciones
+                    if (data.includes("li")) {
+                        hayNotificacionesNuevas = true;
+                        document.getElementById('puntoRojo').style.display = "block";
+                    } else {
+                        hayNotificacionesNuevas = false;
+                        document.getElementById('puntoRojo').style.display = "none";
+                    }
+                });
+        }
+
+        // Mostrar/ocultar el contenedor de notificaciones
+        function toggleNotificaciones() {
+            const notificaciones = document.getElementById('notificaciones');
+            if (notificaciones.style.display === "none") {
+                notificaciones.style.display = "block";
+                if (hayNotificacionesNuevas) {
+                    document.getElementById('puntoRojo').style.display = "none"; // Ocultar punto rojo al abrir
+                    hayNotificacionesNuevas = false;
+                }
+            } else {
+                notificaciones.style.display = "none";
+            }
+        }
+
+        // Cargar las notificaciones cada 10 segundos
+        setInterval(cargarNotificaciones, 10000);
+
+        // Cargar notificaciones al inicio
+        cargarNotificaciones();
+    </script>
+    <div class="calendar">
+        <div id="navigation">
+            <button id="prevMonth" class="navigation">Mes Anterior</button>
+            <button id="nextMonth" class="navigation">Mes Siguiente</button>
+        </div>
+        <div class="month" id="month-container">
+            <!-- Aquí se mostrará el mes actual -->
+        </div>
+    </div>
+    <form id="pedidoForm">
+        <div id="selected-date-container">
+            <label for="selected-date">Día a consultar:</label>
+            <input type="text" id="selected-date" readonly>
+            <button type="submit">Traer Datos</button>
+        </div>
+    </form>
+
+    <form id="pedidoFormU">
+        <div id="selected-date-conta">
+            <label for="selected-pedido">Pedido a consultar:</label>
+            <input type="text" id="selected-pedido" onkeydown="return event.key !== ' ';" 
+    onpaste="setTimeout(() => this.value = this.value.replace(/\\s/g, ''), 0);">
+            <button type="submit">Traer Datos</button>
+
+        </div>
+    </form>
+            <button class="boton-derecha" onclick="window.location.href='administradorplus.html'">Reprogramar pedidos, Programar</button>
+
+    <CENTER>
+        <button id="exportExcel" style="display: none;">Exportar a Excel</button> <br>
+ <br>
+        <button onclick="generarPDF()">Generar PDF</button> <br> <br> <br> <br>
+</CENTER><CENTER>
+        <button id="exportruta" style="display: none;">Exportar ruta</button>
+        <br>
+
+    </CENTER>
+        <button class="boton-consulta" onclick="window.location.href='consulta.html'">Página Consulta</button>
+<br>
+    <div id="result">
+
+        <!-- Aquí se mostrarán los resultados de la búsqueda -->
+    </div>
+    <div style="text-align: center; margin-top: 10px;">
+    <button id="seleccionarTodos">Seleccionar todos</button>
+    <button id="limpiarTodos">Limpiar todos</button>
+</div>
+
+        <button id="clear-cloned" style="display:none;">Limpiar Pedidos</button>
+
+    <div id="additional-data-form" style="display: none;">
+        <div id="selected-order">
+            <!-- Aquí se mostrarán los pedidos seleccionados -->
+        </div>
+        <!-- Formulario para datos adicionales -->
+        <form id="additionalDataForm">
+<select id="act_estatus" name="act_estatus" required>
+    <option value="" selected disabled>-- Selecciona un estatus --</option>
+    <option value="ENTREGADO">ENTREGADO</option>
+    <option value="PARCIAL" disabled>PARCIAL</option>
+    <option value="NO ENTREGADO">NO ENTREGADO</option>
+    <option disabled>&nbsp;</option>
+    <option value="CANCELADO">CANCELADO</option>
+    <option value="RECOLECTADO">RECOLECTADO</option>
+</select>
+
+
+
+            <!-- Contenedor para la barra de incremento/decremento -->
+            <div id="partial-progress" style="display: none; margin-top: 10px;">
+                <label for="progressValue">Progreso parcial:</label>
+                <div style="display: flex; align-items: center;">
+                    <button type="button" id="decrementBtn" onclick="decrement()">-</button>
+                    <input type="number" id="progressValue" name="progressValue" value="0" min="0" style="text-align: center; width: 40px;" readonly>
+                    <button type="button" id="incrementBtn" onclick="increment()">+</button>
+                </div>
+            </div>
+
+<div id="entregado-progress" style="display: none; margin-top: 10px;">
+    <label for="progressVal1">Motivo:</label>   
+    <div style="display: flex; align-items: center;">
+        <input id="progressVal1" name="progressVal1" type="text" style="flex: 1; margin-left: 10px;">
+    </div>
+</div>
+
+<div id="cancelado-progress" style="display: none; margin-top: 10px;">
+    <label for="progressVal">Motivo:</label>   
+    <div style="display: flex; align-items: center;">
+        <input id="progressVal" name="progressVal" type="text" style="flex: 1; margin-left: 10px;">
+    </div>
+</div>
+
+<div id="parcial-progress" style="display: none; margin-top: 10px;">
+    <label for="progressVal2">Motivo:</label>   
+    <div style="display: flex; align-items: center;">
+        <input id="progressVal2" name="progressVal2" type="text" style="flex: 1; margin-left: 10px;">
+    </div>
+</div>
+
+<div id="cancel-progress" style="display: none; margin-top: 10px;">
+    <label for="progressVal3">Motivo:</label>   
+    <div style="display: flex; align-items: center;">
+        <input id="progressVal3" name="progressVal3" type="text" style="flex: 1; margin-left: 10px;">
+    </div>
+</div>
+
+
+            <button type="submit">Enviar Datos</button>
+        </form>
+    </div>
+
+    <script>
+        let initialMaxValue; // Variable global para almacenar el valor inicial de `progressValue`
+
+        function increment() {
+            let progressInput = document.getElementById("progressValue");
+            let currentValue = parseInt(progressInput.value);
+            if (currentValue < initialMaxValue) {
+                progressInput.value = currentValue + 1;
+            }
+        }
+
+        function decrement() {
+            let progressInput = document.getElementById("progressValue");
+            let currentValue = parseInt(progressInput.value);
+            if (currentValue > 0) {
+                progressInput.value = currentValue - 1;
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            const actEstatus = document.getElementById("act_estatus");
+            if (actEstatus) {
+                actEstatus.addEventListener("change", function () {
+                    const partialProgress = document.getElementById("partial-progress");
+                    partialProgress.style.display = this.value === "PARCIAL" ? "block" : "none";
+
+                    // Guardar el valor inicial cuando "PARCIAL" esté seleccionado
+                    if (this.value === "PARCIAL") {
+                        initialMaxValue = parseInt(document.getElementById("progressValue").value);
+
+
+                    }
+                });
+            }
+        });
+document.addEventListener("DOMContentLoaded", function () {
+    const actEstatus = document.getElementById("act_estatus");
+
+    // Mapea estatus a ID del contenedor de motivo
+    const estatusMotivoMap = {
+        "ENTREGADO": "entregado-progress",
+        "CANCELADO": "cancel-progress",
+        "PARCIAL": "parcial-progress",
+        "NO ENTREGADO": "cancelado-progress"
+    };
+
+    if (actEstatus) {
+        actEstatus.addEventListener("change", function () {
+            const selected = this.value;
+
+            // Oculta todos los contenedores primero
+            Object.values(estatusMotivoMap).forEach(id => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.style.display = "none";
+                }
+            });
+
+            // Muestra el contenedor correspondiente al estatus seleccionado
+            const showId = estatusMotivoMap[selected];
+            if (showId) {
+                const showElement = document.getElementById(showId);
+                if (showElement) {
+                    showElement.style.display = "block";
+                }
+            }
+        });
+    }
+});
+
+    </script>
+
+    <script src="js/calendario7.js"></script>
+
+  <script>
+async function generarPDF() {
+    const filas = document.querySelectorAll('#result table tbody tr');
+    const folios = new Set();
+
+    filas.forEach(fila => {
+        const columnas = fila.querySelectorAll('td');
+        const folio = columnas[2]?.textContent.trim();
+        if (folio) folios.add(folio);
+    });
+
+    const listaFolios = Array.from(folios);
+
+    Swal.fire({
+        title: 'Generando PDF...',
+        html: 'Por favor espera mientras se prepara el documento.',
+        allowOutsideClick: false,
+        didOpen: () => {
+            Swal.showLoading();
+        }
+    });
+
+    try {
+        const response = await fetch('php/pdf.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(listaFolios)
+        });
+
+        if (!response.ok) {
+            throw new Error("Error en la respuesta del servidor");
+        }
+
+        const datos = await response.json();
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'letter' });
+
+        const margenSuperior = 20;
+        const margenInferior = 270;
+        const anchoColumna = 90;
+        let y = margenSuperior;
+
+        doc.setFontSize(10);
+
+        const calcularAlturaPedido = (dato) => {
+            const fields = [
+                `Recibe: ${dato.lote || ''}`,
+                `Folio: ${dato.Folio || ''} | Pedido LIQ: ${dato.pedido_liq || ''} | Autorizó: ${dato.autorizo || ''}`,
+                `Cliente: ${dato.tipo_cliente || ''}`,
+                `CP: ${dato.cp || ''} | Tel: ${dato.num_tel || ''}`,
+                `Vivienda: ${dato.tipo_vivienda || ''} | Piso: ${dato.piso || ''}`,
+                `Elevador: ${dato.elevador || ''} | Escaleras: ${dato.escaleras || ''}`,
+                `Restricción H: ${dato.restriccion_h || ''} | Horario: ${dato.horario || ''}`,
+                `Acceso: ${dato.per_acseso || ''} (${dato.desc_acs || ''})`,
+                `Descarga: ${dato.per_desc || ''} (${dato.desc_desc || ''})`,
+                `Fábrica(s): ${dato.fabrica_pedido || ''} | ST: ${dato.sale_tienda || 'No'}`,
+                `Consolidado: ${dato.consolidado_con || 'No'}`,
+                `Motivo: ${dato.motivo || ''}`,
+                `Restricciones: ${dato.restricciones || ''}`
+            ];
+
+            let totalLineas = 0;
+            fields.forEach(text => {
+                const lineas = doc.splitTextToSize(text, anchoColumna - 4);
+                totalLineas += lineas.length;
+            });
+
+            return totalLineas * 5 + 10;
+        };
+
+        const renderDato = (dato, x, y) => {
+            doc.setFillColor(230, 230, 230);
+            doc.rect(x, y, anchoColumna, 6, 'F');
+            doc.text(`Recibe: ${dato.lote || ''}`, x + 2, y + 4);
+            let yTemp = y + 10;
+
+            const renderField = (text) => {
+                const lines = doc.splitTextToSize(text, anchoColumna - 4);
+                lines.forEach(line => {
+                    doc.text(line, x + 2, yTemp);
+                    yTemp += 5;
+                });
+            };
+
+            renderField(`Folio: ${dato.Folio || ''} | Pedido LIQ: ${dato.pedido_liq || ''} | Autorizó: ${dato.autorizo || ''}`);
+            renderField(`Cliente: ${dato.tipo_cliente || ''}`);
+            renderField(`CP: ${dato.cp || ''} | Tel: ${dato.num_tel || ''}`);
+            renderField(`Vivienda: ${dato.tipo_vivienda || ''} | Piso: ${dato.piso || ''}`);
+            renderField(`Elevador: ${dato.elevador || ''} | Escaleras: ${dato.escaleras || ''}`);
+            renderField(`Restricción H: ${dato.restriccion_h || ''} | Horario: ${dato.horario || ''}`);
+            renderField(`Acceso: ${dato.per_acseso || ''} (${dato.desc_acs || ''})`);
+            renderField(`Descarga: ${dato.per_desc || ''} (${dato.desc_desc || ''})`);
+            renderField(`Fábrica(s): ${dato.fabrica_pedido || ''} | ST: ${dato.sale_tienda || 'No'}`);
+            renderField(`Consolidado: ${dato.consolidado_con || 'No'}`);
+            renderField(`Motivo: ${dato.motivo || ''}`);
+            renderField(`Restricciones: ${dato.restricciones || ''}`);
+        };
+
+        for (let i = 0; i < datos.length; i++) {
+            const dato1 = datos[i];
+            const altura1 = calcularAlturaPedido(dato1);
+
+            const dato2 = datos[i + 1];
+            const altura2 = dato2 ? calcularAlturaPedido(dato2) : 0;
+
+            const alturaFila = Math.max(altura1, altura2);
+
+            if (y + alturaFila > margenInferior) {
+                doc.addPage();
+                y = margenSuperior;
+            }
+
+            if (altura1 > 110) {
+                renderDato(dato1, 10, y);
+                y += altura1 + 5;
+                continue;
+            }
+
+            if (!dato2 || altura2 > 110) {
+                renderDato(dato1, 10, y);
+                y += altura1 + 5;
+                continue;
+            }
+
+            renderDato(dato1, 10, y);
+            renderDato(dato2, 110, y);
+            y += alturaFila + 5;
+            i++;
+        }
+
+        doc.save('reporte_semaforo.pdf');
+
+        Swal.fire({
+            icon: 'success',
+            title: '¡PDF Generado!',
+            text: 'El archivo se descargó correctamente.',
+            timer: 2000,
+            showConfirmButton: false
+        });
+
+    } catch (error) {
+        console.error("Error:", error);
+        Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'Hubo un problema al generar el PDF.',
+        });
+    }
+}
+
+
+
+  </script>
+</body>
+</html>

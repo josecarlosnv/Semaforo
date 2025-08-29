@@ -1,0 +1,221 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pegar Datos y Subir</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            line-height: 1.6;
+            background: linear-gradient(135deg, #000000 0%, #2c2c2c 100%);
+            color: #ecf0f1;
+            margin: 0;
+            padding: 0;
+            background-image: url('https://www.transparenttextures.com/patterns/diamond-upholstery.png'); /* Fondo con dise�o moderno */
+            background-size: cover;
+        }
+
+        h1, h2 {
+            text-align: center;
+            margin: 40px 0 auto;
+            font-size: 34px;
+            color: #111111;
+            text-shadow: 4px 4px 8px #eff1f1;
+            font-family: 'Cambria Bold', cursive;
+        }
+
+        p {
+            text-align: center;
+            font-size: 18px;
+        }
+
+        textarea {
+            display: block;
+            width: calc(100% - 40px);
+            margin: 20px auto;
+            padding: 15px;
+            font-size: 16px;
+            border-radius: 8px;
+            border: 2px solid #b9b9b9;
+            background-color: #1c1c1c;
+            color: #00ccff;
+            transition: border-color 0.3s ease, background-color 0.3s ease;
+        }
+
+            textarea:focus {
+                border-color: #5a524f;
+                background-color: #333333;
+                outline: none;
+            }
+
+        button {
+            display: block;
+            background-color: #ff6b3a;
+            border: none;
+            color: #00ccff;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s ease;
+            margin: 20px auto;
+            width: 150px;
+            text-align: center;
+        }
+
+            button:hover {
+                background-color: #e65a24;
+            }
+
+        table {
+            width: 90%;
+            border-collapse: collapse;
+            margin: 30px auto;
+            max-width: 800px;
+            background-color: #1c1c1c;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.8);
+            border: 2px solid #555555;
+        }
+
+        th, td {
+            border: 2px solid #555555;
+            padding: 12px;
+            text-align: left;
+            color: #ebeef0;
+        }
+
+        th {
+            background-color: #444444;
+            font-size: 18px;
+            text-transform: uppercase;
+        }
+
+        td {
+            background-color: #2c2c2c;
+            font-size: 16px;
+        }
+
+        tr:nth-child(even) td {
+            background-color: #333333;
+        }
+    </style>
+</head>
+<body>
+    <h1>Pegar Confirmaciones</h1>
+    <p>Pega los datos aqu� (Ctrl+V):</p>
+    <textarea id="pasteArea" rows="10" cols="100" placeholder="Pega los datos copiados desde Excel aqu�..."></textarea>
+
+    <h3>Campos Asignados:</h3>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Fecha</th>
+                <th>Pedido</th>
+                <th>Almacen</th>
+                <th>Consolidado (S�/No)</th>
+                <th>Consolidado (C�digo)</th>
+                <th>Estatus del Pedido</th>
+                <th>Observaciones</th>
+                <th>Resultado de la Entrega</th>
+                <th>Comentarios Embarques</th>
+            </tr>
+        </thead>
+        <tbody id="dataRows">
+            <!-- Los datos se ir�n a�adiendo din�micamente aqu� -->
+        </tbody>
+    </table>
+    <button onclick="processData()">Procesar</button>
+    <button onclick="uploadData()">Subir</button>
+
+    <script>
+        function processData() {
+            var pastedData = document.getElementById('pasteArea').value;
+
+            // Dividir los datos pegados por filas (l�neas)
+            var rows = pastedData.split('\n');
+
+            // Limpiar la tabla antes de agregar nuevos datos
+            document.getElementById('dataRows').innerHTML = '';
+
+            rows.forEach(function(row, index) {
+                // Dividir la fila por tabulaciones (separador com�n en copiar desde Excel)
+                var columns = row.split('\t');
+                if (columns.length > 1) {
+                    var newRow = document.createElement('tr');
+
+                    // Convertir la fecha de formato largo a 'YYYY-MM-DD'
+                    var dateParts = columns[0].split(', ')[1].split(' de ');
+                    var fecha = new Date(dateParts[2], obtenerMes(dateParts[1]) - 1, dateParts[0]);
+                    var fechaFormateada = fecha.toISOString().split('T')[0];
+
+                    // Crear celdas para cada columna
+                    newRow.innerHTML = `
+                        <td><input type="text" value="${fechaFormateada}"></td>
+                        <td><input type="text" value="${columns[1]}"></td>
+                        <td><input type="text" value="${columns[2]}"></td>
+                        <td><input type="text" value="${columns[3]}"></td>
+                        <td><input type="text" value="${columns[4]}"></td>
+                        <td><input type="text" value="${columns[5]}"></td>
+                        <td><input type="text" value="${columns[6]}"></td>
+                        <td><input type="text" value="${columns[7]}"></td>
+                        <td><input type="text" value="${columns[8]}"></td>
+                    `;
+                    document.getElementById('dataRows').appendChild(newRow);
+                }
+            });
+        }
+
+        // Funci�n para convertir nombre de mes a n�mero
+        function obtenerMes(mes) {
+            var meses = {
+                'enero': 1, 'febrero': 2, 'marzo': 3, 'abril': 4, 'mayo': 5, 'junio': 6,
+                'julio': 7, 'agosto': 8, 'septiembre': 9, 'octubre': 10, 'noviembre': 11, 'diciembre': 12
+            };
+            return meses[mes.toLowerCase()];
+        }
+
+        function uploadData() {
+            var rows = document.querySelectorAll('#dataRows tr');
+            var data = [];
+
+            rows.forEach(function(row) {
+                var inputs = row.querySelectorAll('input');
+                data.push({
+                    fecha: inputs[0].value,
+                    pedido: inputs[1].value,
+                    almacen: inputs[2].value,
+                    consolidado_opcion: inputs[3].value,
+                    consolidado_codigo: inputs[4].value,
+                    estatus: inputs[5].value,
+                    observaciones: inputs[6].value,
+                    resultado: inputs[7].value,
+                    comentarios: inputs[8].value
+                });
+            });
+
+            var xhr = new XMLHttpRequest();
+            xhr.open('POST', 'validar_pedido.php', true);
+            xhr.setRequestHeader('Content-Type', 'application/json');
+            xhr.onreadystatechange = function() {
+                if (xhr.readyState === 4) {
+                    if (xhr.status === 200) {
+                        try {
+                            var response = JSON.parse(xhr.responseText);
+                            alert(response.message);
+                        } catch (e) {
+                            console.error("Error parsing JSON:", e, xhr.responseText);
+                            alert("Hubo un error procesando la solicitud.");
+                        }
+                    } else {
+                        alert("Error en la petici�n: " + xhr.status);
+                    }
+                }
+            };
+            xhr.send(JSON.stringify({ pedidos: data }));
+        }
+    </script>
+</body>
+</html>

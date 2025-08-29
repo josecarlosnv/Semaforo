@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendario 2024</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <link rel="stylesheet" href="css/stylead.css"> <!-- Enlace al archivo CSS -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        /* Estilo básico para el calendario */
+        .calendar {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .selected {
+            background-color: #4CAF50; /* Cambia el color según prefieras */
+            color: rgb(223, 213, 213);
+        }
+        .month {
+            width: 50%;
+            margin: 10px;
+        }
+        .month table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .month th, .month td {
+            border: 1px solid #3d3939;
+            padding: 5px;
+            text-align: center;
+        }
+        .month th {
+            background-color: #3b3434;
+        }
+        .month td.red button {
+            background-color: red;
+            color: rgb(54, 46, 46);
+        }
+        .month td button {
+            width: 100%;
+            height: 100%;
+            padding: 5px;
+            background-color: #272323;
+            border: none;
+            cursor: pointer;
+        }
+        .month td button:hover {
+            background-color: #252121;
+        }
+        #navigation {
+            margin: 20px;
+        }
+        #selected-date-container {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        #selected-date-conta {
+        margin-top: 20px;
+        text-align: center;
+        }
+        .selected{
+            padding: 10px;
+            font-size: 16px;
+            width: 50%;
+            text-align: center;
+            border: 1px solid #212381;
+        }
+        #selected-date {
+            padding: 10px;
+            font-size: 16px;
+            width: 50%;
+            text-align: center;
+            border: 1px solid #212381;
+        }
+
+        #selected-pedido {
+    padding: 10px;
+    font-size: 16px;
+    width: 50%;
+    text-align: center;
+    border: 1px solid #212381;
+}
+
+       #selected-order {
+    text-align: center; /* Centra el contenido dentro de este contenedor */
+    margin-top: 20px; /* Agrega un margen superior para separar de otros elementos */
+}
+
+#exportExcel {
+    display: block; /* Asegúrate de que el botón se comporte como un bloque */
+    margin: 20px auto; /* Centra el botón y agrega un margen superior e inferior */
+    padding: 10px 20px;
+    font-size: 16px;
+    cursor: pointer;
+    background-color: #4CAF50; /* Cambia el color de fondo si es necesario */
+    color: #fff; /* Cambia el color del texto si es necesario */
+    border: none;
+    border-radius: 5px;
+}
+
+#exportExcel:hover {
+    background-color: #45a049; /* Cambia el color al pasar el mouse sobre el botón */
+}
+        button.navigation {
+            padding: 10px 20px;
+            margin: 5px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        #additional-data-form {
+    background: #302d2b;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(250, 168, 17, 0.1);
+    padding: 20px;
+    margin: 20px auto;
+    max-width: 1000px;
+}
+    </style>
+</head>
+<body>
+    <div class="calendar">
+        <div id="navigation">
+            <button id="prevMonth" class="navigation">Mes Anterior</button>
+            <button id="nextMonth" class="navigation">Mes Siguiente</button>
+        </div>
+        <div class="month" id="month-container">
+            <!-- Aquí se mostrará el mes actual -->
+        </div>
+    </div>
+    <form id="pedidoForm">
+        <div id="selected-date-container">
+            <label for="selected-date">Día a consultar:</label>
+            <input type="text" id="selected-date" readonly>
+            <button type="submit">Traer Datos</button>
+        </div>
+    </form>
+
+    <form id="pedidoFormU">
+        <div id="selected-date-conta">
+            <label for="selected-pedido">Pedido a consultar:</label>
+            <input type="text" id="selected-pedido" >
+            <button type="submit">Traer Datos</button>
+
+        </div>
+    </form>
+
+
+
+
+
+
+    <div id="result">
+        <!-- Aquí se mostrarán los resultados de la búsqueda -->
+    </div>
+    <button id="exportExcel">Exportar a Excel</button>
+
+
+    <div id="additional-data-form" style="display: none;">
+        <div id="selected-order">
+            <!-- Aquí se mostrarán los pedidos seleccionados -->
+        </div>
+        <!-- Formulario para datos adicionales -->
+        <form id="additionalDataForm">
+            <label for="act_estatus">Actualizar Estatus:</label>
+            <select id="act_estatus" name="act_estatus" required>
+                <option value="ENTREGADO">ENTREGADO</option>
+                <option value="PARCIAL">PARCIAL</option>
+                <option value="No entregado">No entregado</option>
+
+
+            </select>
+
+            <button type="submit">Enviar Datos</button>
+        </form>
+
+    </div>
+    <script src="js/entregar.js"></script>
+</body>
+</html>

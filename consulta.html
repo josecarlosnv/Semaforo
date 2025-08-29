@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>consulta </title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <link rel="stylesheet" href="css/styleadd.css"> <!-- Enlace al archivo CSS -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css"> <!-- Enlace a jQuery UI CSS -->
+
+    <style>
+        /* Estilo básico para el calendario */
+        .calendar {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .selected {
+            background-color: #4CAF50; /* Cambia el color según prefieras */
+            color: rgb(65, 94, 255);
+        }
+        .month {
+            width: 50%;
+            margin: 10px;
+        }
+        .month table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .month th, .month td {
+            border: 1px solid #ddd;
+            padding: 5px;
+            text-align: center;
+        }
+        .month th {
+            background-color: #f2f2f2;
+        }
+        .month td.red button {
+            background-color: red;
+            color: white;
+        }
+        .month td button {
+            width: 100%;
+            height: 100%;
+            padding: 5px;
+            background-color: #f9f9f9;
+            border: none;
+            cursor: pointer;
+        }
+        .month td button:hover {
+            background-color: #e0e0e0;
+        }
+        #navigation {
+            margin: 20px;
+        }
+        #selected-date-container {
+            margin-top: 20px;
+            text-align: center;
+        }
+        #selected-date-conta {
+            text-align: center;
+        }
+        #selected-date {
+            padding: 10px;
+            font-size: 16px;
+            width: 50%;
+            text-align: center;
+            border: 1px solid #1e4ce4;
+        }
+        #selected-pedido {
+            padding: 10px;
+            font-size: 16px;
+            width: 50%;
+            text-align: center;
+            border: 1px solid #1e4ce4;
+        }
+        button.navigation {
+            padding: 10px 20px;
+            margin: 5px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        #additional-data-form {
+    background: #fc9b4d;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(250, 168, 17, 0.1);
+    padding: 20px;
+    margin: 20px auto;
+    max-width: 950px;
+}
+
+#additional-data-form1 {
+    display: none; /* Para que solo se muestre cuando se seleccione un checkbox */
+    position: absolute; /* Posición absoluta para permitir que se coloque junto al checkbox */
+    box-shadow: 0 2px 4px rgba(250, 168, 17, 0.1);
+    max-width: 400px;
+    z-index: 1000; /* Asegura que esté encima de otros elementos */
+}
+
+        /* Estilos del ícono de la campana */
+        .campana {
+            position: absolute;
+            font-size: 2em;
+            cursor: pointer;
+            color: #333;
+            margin: 20px;
+        }
+
+        /* Punto rojo para notificación nueva */
+        .punto {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            height: 10px;
+            width: 10px;
+            background-color: red;
+            border-radius: 50%;
+            display: none; /* Oculto por defecto */
+        }
+
+        /* Estilos del contenedor de notificaciones */
+/* Estilos del contenedor de notificaciones */
+.notificaciones {
+    background-color: #707a73;
+    border-radius: 10px;
+    box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2);
+    padding: 30px;
+    max-width: 700px; /* más ancho para que entren columnas */
+    margin: 30px auto;
+    font-family: Arial, sans-serif;
+    color: #333;
+    position: inherit;
+    right: 20px;
+    top: 60px;
+    display: none; /* Oculto por defecto */
+}
+
+/* Lista de notificaciones */
+.notificaciones ul {
+    padding: 0;
+    margin: 0;
+    column-count: 3;   /* número de columnas (ajusta a tu gusto: 2, 3, 4...) */
+    column-gap: 20px;  /* espacio entre columnas */
+}
+
+/* Cada notificación */
+.notificaciones li {
+        list-style: decimal inside; /* mantiene los números visibles */
+
+    background-color: #a7db98;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 10px;
+    break-inside: avoid; /* evita que una notificación se parta entre columnas */
+}
+.boton-derecha5 {
+    top: 50%;
+    right: 30px;
+    background-color: #4d99f0; /* lila/morado pastel */
+    color: white;
+    padding: 10px 20px;
+    font-size: 16px;
+    cursor: pointer;
+    border: 2px solid #81b8f7; /* lila claro pastel */
+    border-radius: 5px;
+}
+
+.boton-derecha5:hover {
+    background-color: #0056b3;
+} 
+      
+    </style>
+</head>
+<body>
+       <!-- Agrega el CDN de Font Awesome en el encabezado -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <!-- Ícono de campana para notificaciones -->
+    <div id="iconoNotificaciones" class="campana" onclick="toggleNotificaciones()">
+        <span id="puntoRojo" class="punto"></span> <!-- Punto rojo para indicar nueva notificación -->
+        <i class="fas fa-bell"></i> <!-- Ícono de campana -->
+    </div>
+
+    <!-- Contenedor de notificaciones oculto inicialmente -->
+    <div id="notificaciones" class="notificaciones" style="display: none;"></div>
+    <style>
+
+    </style>
+
+    <script>
+        let hayNotificacionesNuevas = false;
+
+        function cargarNotificaciones() {
+            fetch('php/php_ingdatos/notificaciones.php')
+                .then(response => response.text())
+                .then(data => {
+                    document.getElementById('notificaciones').innerHTML = data;
+                    // Mostrar el punto rojo si hay nuevas notificaciones
+                    if (data.includes("li")) {
+                        hayNotificacionesNuevas = true;
+                        document.getElementById('puntoRojo').style.display = "block";
+                    } else {
+                        hayNotificacionesNuevas = false;
+                        document.getElementById('puntoRojo').style.display = "none";
+                    }
+                });
+        }
+
+        // Mostrar/ocultar el contenedor de notificaciones
+        function toggleNotificaciones() {
+            const notificaciones = document.getElementById('notificaciones');
+            if (notificaciones.style.display === "none") {
+                notificaciones.style.display = "block";
+                if (hayNotificacionesNuevas) {
+                    document.getElementById('puntoRojo').style.display = "none"; // Ocultar punto rojo al abrir
+                    hayNotificacionesNuevas = false;
+                }
+            } else {
+                notificaciones.style.display = "none";
+            }
+        }
+
+        // Cargar las notificaciones cada 10 segundos
+        setInterval(cargarNotificaciones, 10000);
+
+        // Cargar notificaciones al inicio
+        cargarNotificaciones();
+    </script>
+    <div class="calendar">
+        <div id="navigation">
+            <button id="prevMonth" class="navigation">Mes Anterior</button>
+            <button id="nextMonth" class="navigation">Mes Siguiente</button>
+        </div>
+        <div class="month" id="month-container">
+            <!-- Aquí se mostrará el mes actual -->
+        </div>
+    </div>
+    <form id="pedidoForm">
+        <div id="selected-date-container">
+            <label for="selected-date">Día a consultar:</label>
+            <input type="text" id="selected-date" name="fecha" readonly>
+            <button type="submit">Traer Datos</button>
+
+        </div>
+     
+    
+    </form>
+    <form id="pedidoFormU">
+        <div id="selected-date-conta">
+            <label for="selected-pedido">Pedido a consultar:</label>
+            <input type="text" id="selected-pedido" name="pedido" onkeydown="return event.key !== ' ';" 
+    onpaste="setTimeout(() => this.value = this.value.replace(/\\s/g, ''), 0);">
+            <button type="submit">Traer Datos</button>
+
+        </div> 
+    </form>
+            <center><button class="boton-derecha5" onclick="window.location.href='consultar_fechas.html'">Calendario al momento</button></center><br>
+
+    <CENTER>
+        <button id="exportExcel" style="display: none;">Exportar ruta o pedido consultado <img src="img/ex.png" height="30" width="30"></button>   <br><br>
+        <button id="exportdia" style="display: none;">Exportar programaciones del dia <img src="img/ex.png" height="30" width="30"></button>
+    </CENTER>
+  
+
+    <div id="result">
+        <!-- Aquí se mostrarán los resultados de la búsqueda -->
+    </div>
+    
+       <center>
+        <div id="selected_orders">
+        <!-- Aquí se mostrarán los pedidos seleccionados -->
+    </div>
+    </center>
+
+    <div id="additional-data-form1" style="display: none; position: absolute; z-index: 1000;"></div>
+    <!-- Additional form content will be populated here -->
+    </div>
+
+  
+   <br><br><br><br><br><br><br><br><br>
+    <script src="js/consulta12.js"></script>
+</body>
+</html>

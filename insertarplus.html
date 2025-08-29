@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buscar Pedido</title>
+    <link rel="stylesheet" href="css/stylead.css"> <!-- Enlace al archivo CSS -->
+    <!--diseño alert-->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css"> <!-- Enlace a jQuery UI CSS -->
+ <style>
+#dropdown-button {
+    border: 1px solid #5f5b5b;
+    padding: 8px;
+    background: #1c1c1c;
+    cursor: pointer;
+    border-radius: 6px;
+    width: 200px;
+    user-select: none;
+    color: #00ccff;
+    text-align: center;
+}
+
+#dropdown-options {
+    display: none;
+    background: #1c1c1c;
+    border: 1px solid #5f5b5b;
+    border-radius: 6px;
+    width: 200px;
+    margin-top: 5px;
+    z-index: 1000;
+}
+
+.dropdown-item {
+    padding: 8px 10px;
+    cursor: pointer;
+    color: #00ccff;
+    transition: background-color 0.3s, color 0.3s;
+}
+
+.dropdown-item:hover {
+    background-color: #5f5b5b;
+}
+
+.dropdown-item.selected {
+    background-color: #00ccff;
+    color: #1c1c1c;
+}
+
+#detalle_descarga {
+    width: 300px;
+    padding: 6px;
+    margin-top: 10px;
+    border: 1px solid #5f5b5b;
+    border-radius: 6px;
+    background: #1c1c1c;
+    color: #00ccff;
+}
+
+.tooltip-container {
+    display: inline-block;
+    position: relative;
+}
+
+.info-icon {
+    display: inline-block;
+    margin-left: 5px;
+    background-color: #00ccff;
+    color: #1c1c1c;
+    border-radius: 50%;
+    width: 16px;
+    height: 16px;
+    font-size: 12px;
+    text-align: center;
+    line-height: 16px;
+    cursor: default;
+}
+
+.tooltip-text {
+    visibility: hidden;
+    width: 250px;
+    background-color: #333;
+    color: #fff;
+    text-align: left;
+    padding: 5px;
+    border-radius: 6px;
+    position: absolute;
+    z-index: 1;
+    bottom: 125%; /* Posición arriba del icono */
+    left: 50%;
+    transform: translateX(-50%);
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.tooltip-container:hover .tooltip-text {
+    visibility: visible;
+    opacity: 1;
+}
+</style>
+
+</head>
+<body>
+    <!-- Agrega el CDN de Font Awesome en el encabezado -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <!-- Ícono de campana para notificaciones -->
+    <div id="iconoNotificaciones" class="campana" onclick="toggleNotificaciones()">
+        <span id="puntoRojo" class="punto"></span> <!-- Punto rojo para indicar nueva notificación -->
+        <i class="fas fa-bell"></i> <!-- Ícono de campana -->
+    </div>
+
+    <!-- Contenedor de notificaciones oculto inicialmente -->
+    <div id="notificaciones" class="notificaciones" style="display: none;"></div>
+    <style>
+.boton-derecha {
+    top: 50%;
+    right: 30px;
+    background-color: #ee727c; /* rosa coral */
+    color: white;
+    padding: 10px 20px;
+    font-size: 16px;
+    cursor: pointer;
+    border: 2px solid #ff9aa2; /* rosa claro pastel */
+    border-radius: 5px;
+}
+
+.boton-derecha:hover {
+    background-color: #0056b3;
+}
+
+.boton-derecha2 {
+    top: 50%;
+    right: 30px;
+    background-color: #72c4ee; /* azul cielo suave */
+    color: white;
+    padding: 10px 20px;
+    font-size: 16px;
+    cursor: pointer;
+    border: 2px solid #a2d4ff; /* azul pastel */
+    border-radius: 5px;
+}
+
+.boton-derecha2:hover {
+    background-color: #0056b3;
+}
+
+.boton-derecha3 {
+    top: 50%;
+    right: 30px;
+    background-color: #72eea6; /* verde menta */
+    color: white;
+    padding: 10px 20px;
+    font-size: 16px;
+    cursor: pointer;
+    border: 2px solid #a2ffcb; /* verde pastel */
+    border-radius: 5px;
+}
+
+.boton-derecha3:hover {
+    background-color: #0056b3;
+}
+
+.boton-derecha4 {
+    top: 50%;
+    right: 30px;
+    background-color: #d072ee; /* lila/morado pastel */
+    color: white;
+    padding: 10px 20px;
+    font-size: 16px;
+    cursor: pointer;
+    border: 2px solid #e2a2ff; /* lila claro pastel */
+    border-radius: 5px;
+}
+
+.boton-derecha4:hover {
+    background-color: #0056b3;
+}
+.boton-derecha5 {
+    top: 50%;
+    right: 30px;
+    background-color: #4d99f0; /* lila/morado pastel */
+    color: white;
+    padding: 10px 20px;
+    font-size: 16px;
+    cursor: pointer;
+    border: 2px solid #81b8f7; /* lila claro pastel */
+    border-radius: 5px;
+}
+
+.boton-derecha5:hover {
+    background-color: #0056b3;
+} 
+      
+.boton-derecha6 {
+    top: 50%;
+    right: 30px;
+    background-color: #505e6e; /* lila/morado pastel */
+    color: white;
+    padding: 10px 20px;
+    font-size: 16px;
+    cursor: pointer;
+    border: 2px solid #33455a; /* lila claro pastel */
+    border-radius: 5px;
+}
+
+.boton-derecha6:hover {
+    background-color: #4d5d6e;
+} 
+      
+
+        
+                .boton-consulta {
+            top: 50%;
+            right: 30px; /* Ligera separación del borde derecho */
+            background-color: #7dc77a;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 5px 5px 5px 5px;
+        }
+
+
+        .boton-consulta:hover {
+            background-color: #a1aebb;
+        }
+    </style>
+
+    <script>
+        let hayNotificacionesNuevas = false;
+
+        function cargarNotificaciones() {
+            fetch('php/php_ingdatos/notificaciones.php')
+                .then(response => response.text())
+                .then(data => {
+                    document.getElementById('notificaciones').innerHTML = data;
+                    // Mostrar el punto rojo si hay nuevas notificaciones
+                    if (data.includes("li")) {
+                        hayNotificacionesNuevas = true;
+                        document.getElementById('puntoRojo').style.display = "block";
+                    } else {
+                        hayNotificacionesNuevas = false;
+                        document.getElementById('puntoRojo').style.display = "none";
+                    }
+                });
+        }
+
+        // Mostrar/ocultar el contenedor de notificaciones
+        function toggleNotificaciones() {
+            const notificaciones = document.getElementById('notificaciones');
+            if (notificaciones.style.display === "none") {
+                notificaciones.style.display = "block";
+                if (hayNotificacionesNuevas) {
+                    document.getElementById('puntoRojo').style.display = "none"; // Ocultar punto rojo al abrir
+                    hayNotificacionesNuevas = false;
+                }
+            } else {
+                notificaciones.style.display = "none";
+            }
+        }
+
+        // Cargar las notificaciones cada 10 segundos
+        setInterval(cargarNotificaciones, 10000);
+
+        // Cargar notificaciones al inicio
+        cargarNotificaciones();
+    </script>
+
+<center>
+    <button id="btnAbrir">Consolidar Pedido</button>
+    <div id="modal" class="modal">
+      <div class="modal-content">
+        <span class="close">&times;</span>
+        <h2>Gestión de Consolidados</h2>
+
+        <label  id="Inicioh">Selecciona La Accion Que Quieres Ejecutar:</label>
+        <label  id="Buscarh">Busca un pedido: ingresa el ID que deseas consultar y haz clic en "Buscar"</label>
+        <label id="Eliminarh">Ingresa el ID del pedido que deseas Eliminar. Ten en cuenta que se eliminarán todas las consolidaciones asociadas a ese pedido.</label> 
+        <label id="Guardarh">Agrega aquí todos los pedidos que quieres consolidar. Si alguno ya fue consolidado antes, tendrás que actualizarlo.</label>
+        <label id="Actualizah">Actualiza un campo de un grupo de pedidos consolidados o agrega uno nuevo</label>
+
+        <div id="accionesExternas">
+          <button id="modoGuardar">Crear Nuevos Consolidados</button>
+          <button id="modoBuscar">Buscar Pedidos Consolidados</button>
+          <button id="modoActualizar">Modificar Consolidados</button>
+          <button id="modoEliminar">Eliminar Consolidaciones Previas</button>
+        </div>
+  
+        <div id="consolidadoForm">
+          <div id="campoIdPedido">
+            <label>ID Pedido:</label>
+            <input type="text" id="id_pedid" onkeydown="return event.key !== ' ';" 
+    onpaste="setTimeout(() => this.value = this.value.replace(/\\s/g, ''), 0);"><br>
+            <button id="btnBuscar">Buscar</button>
+
+          </div>
+  
+          <div id="camposConsolidados">
+            <label>Consolidado 1:</label> <input type="text" id="id_consolidado1"><br>
+            <label>Consolidado 2:</label> <input type="text" id="id_consolidado2"><br>
+            <label>Consolidado 3:</label> <input type="text" id="id_consolidado3"><br>
+            <label>Consolidado 4:</label> <input type="text" id="id_consolidado4"><br>
+            <label>Consolidado 5:</label> <input type="text" id="id_consolidado5"><br>
+            <label>Consolidado 6:</label> <input type="text" id="id_consolidado6"><br>
+          </div>
+  
+          <div id="botonesAccion">
+            <button id="btnEliminar">Eliminar</button>
+            <button id="btnGuardar">Guardar</button>
+            <button id="btnActualizar">Actualizar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </center>
+  
+    <h1>Buscar Pedido</h1>
+
+    <div id="Bienvenido">
+    <h5>Selecciona alguna opción en caso de querer programar<br> un pedido  "especial", si quieres realizar una programación <br>normal avanza a buscar tu pedido en el cuadrado negro</h5>
+    <button class="boton-consulta" onclick="window.location.href='consulta.html'">Página Consulta</button>
+    <h5 id="Bienvenido">Bienvenido(a), <span id="nombre-usuario"></span>!</h5> 
+    <h5>ID: <span id="id-usuario"></span></h5>
+
+    </div>
+    <div>
+        <center>
+        <button class="boton-derecha" onclick="window.location.href='recolectados.html'">Recolectar un Pedido</button>
+        <button class="boton-derecha2" onclick="window.location.href='nuevasolicitud.html'">Agregar un Pedido</button>
+        <button class="boton-derecha3" onclick="window.location.href='entregar_tienda.html'">Ya entregado de Piso</button>
+        <button class="boton-derecha4" onclick="window.location.href='standby.html'">Stand_by</button>
+        <button class="boton-derecha5" onclick="window.location.href='consultar_fechas.html'">Calendario al momento</button>
+                <button class="boton-derecha6" onclick="window.location.href='modificar_restricciones.html'">Datos Cliente</button>
+</center>
+    </div>
+    <form id="pedidoForm">
+        <label for="id_pedido">ID Pedido:</label>
+<input type="text" id="id_pedido" name="id_pedido" 
+    onkeydown="return event.key !== ' ';" 
+    onpaste="setTimeout(() => this.value = this.value.replace(/\\s/g, ''), 0);">
+        <button type="submit">Buscar</button>
+    </form>
+    <div id="texto" style="display:none">
+        <h1>Selecciona los productos que quieras programar:</h1><br>
+        <h4>Nota: Si los productos estan en verde, no podras programar, puesto que ya se realizó la entrega</h4>
+    </div>
+    <div id="result"></div>
+    <div style="display: flex; justify-content: center;">
+
+        <button type="button" id="select-all-checkboxes" style="display:none;">Seleccionar Todos</button>
+    </div>
+
+
+
+    <h2>Pedidos seleccionados</h2>
+
+    <div style="display: flex; justify-content: center;">
+        <button id="clear-cloned" style="display:none;">Limpiar Pedidos</button>
+    </div>
+
+
+    <table id="selected-orders" border="1"></table>
+
+<div id="additional-data-repro" style="display:none;">
+    <h3>Reprogramar Pedido</h3>
+
+    <form id="reprogram-form">
+        <label for="motivo">Motivo de Reprogramación:</label>
+        <select id="motivo" name="motivo" required>
+            <option value="" disabled selected>Selecciona un motivo</option>
+            <option value="solicitud_cliente">Solicitud de Cliente</option>
+            <option value="falla_suministro">Falla de Suministro de Producto</option>
+            <option value="consolidacion">Consolidación</option>
+            <option value="otro">Otro</option>
+        </select>
+
+        <label for="restriction">Restricciones:</label>
+        <input type="text" id="restriction" name="restriction" maxlength="100" required>
+
+        <label for="fecha_nueva">Fecha:</label>
+    <input type="text" id="fecha_nueva" name="fecha_nueva" autocomplete="off" required 
+        onkeydown="return false;" 
+        onpaste="return false;"><br>
+
+        <!-- Aquí insertamos el campo parcial -->
+<label for="parcial" id="label-parcial-repro" style="display: none;">Selecciona cuántos productos entregarás parcialmente:</label>
+<div id="parcial-container-repro" style="display: none;"></div>
+
+
+        <button type="submit">Reprogramar</button>
+    </form>
+</div>
+<center>
+<div id="mensaje-error" style="color: red;"></div></center>
+    <div id="additional-data-form" style="display:none;">
+        <h3>Ingresar datos adicionales</h3>
+        <form id="additionalDataForm">
+            <h3>Ingresar datos adicionales</h3>
+            <!-- Consolidado -->
+<!-- Código Postal -->
+<label for="cp">Código Postal:
+    <div class="tooltip-container">
+        <div class="info-icon">i</div>
+        <div class="tooltip-text">Código Postal de 5 dígitos.</div>
+    </div>
+</label>
+
+<input list="lugares" type="text" id="cp" name="cp" maxlength="5" pattern="\d{5}" 
+       title="Solo se aceptan números enteros" placeholder="Escriba o seleccione">
+       
+<datalist id="lugares">
+    <option data-cp="09430" value="09430">La viga</option>
+    <option data-cp="72470" value="72470">Puebla</option>
+    <option data-cp="52760" value="52760">Interlomas</option>
+    <option data-cp="04920" value="04920">Miramontes</option>
+    <option data-cp="09510" value="09510">Zaragoza</option>
+    <option data-cp="53130" value="53130">Toreo</option>
+    <option data-cp="52177" value="52177">Metepec</option>
+    <option data-cp="01219" value="01219">Santa Fe</option>
+    <option data-cp="54020" value="54020">Gustavo Baz</option>
+    <option data-cp="54763" value="54763">Perinorte</option>
+    <option data-cp="76146" value="76146">Queretaro</option>
+    <option data-cp="54030" value="54030">Cedis</option>
+    <option data-cp="11590" value="11590">Polanco</option>
+</datalist>
+
+<script>
+    const cpInput = document.getElementById('cp');
+    const lugaresList = document.getElementById('lugares');
+
+    cpInput.addEventListener('input', function () {
+        let valor = cpInput.value;
+        let opcion = Array.from(lugaresList.options).find(opt => opt.value.toLowerCase() === valor.toLowerCase());
+        if (opcion && opcion.dataset.cp) {
+            cpInput.value = opcion.dataset.cp; // Cambia el texto a su CP
+        }
+    });
+</script>
+            <br>
+            <label for="lote">Nombre de la persona que recibe:</label>
+            <input type="text" id="lote" name="lote" required><br>
+            <!-- Tipo de Vivienda -->
+
+                        <label for="num_tel">Número Telefónico Adicional: <div class="tooltip-container">
+                <div class="info-icon">i</div>
+                <div class="tooltip-text">Debe contener exactamente 10 dígitos numéricos.</div>
+              </div></label>
+            <input type="text" id="num_tel" name="num_tel" pattern="\d{10}" maxlength="10" title="Debe contener exactamente 10 dígitos numéricos">
+            <br>
+
+
+<label for="parcial" id="label-parcial-form" style="display: none;">Selecciona cuántos productos entregarás parcialmente:</label>
+<div id="parcial-container-form" style="display: none;"></div>
+
+            <label for="tipo_vivienda">Tipo de Vivienda:</label>
+            <select id="tipo_vivienda" name="tipo_vivienda" required>
+                <option value=""></option>
+                <option value="depto">Departamento</option>
+                <option value="condominio">Condominio</option>
+                <option value="casa">Casa</option>
+                <option value="Cedis">Cedis</option>
+                <option value="Sucursal">Sucursal</option>
+                <option value="Tramusa">Tramusa</option>
+            </select><br>
+
+            <!-- Piso -->
+            <div id="piso-section">
+                <label for="piso">
+                    Planta donde se realiza la entrega:
+                </label>
+                <select id="piso" name="piso">
+                    <option value="planta_baja">Planta Baja</option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                    <option value="6">6</option>
+                    <option value="7">7</option>
+                    <option value="8">8</option>
+                    <option value="9">9</option>
+                    <option value="10">10 o más</option>
+                </select><br>
+            </div>
+            <!-- Elevador de Carga -->
+            <div id="elevador_container" style="display:none">
+                <label for="elevador">¿Hay elevador de carga?:</label>
+                <select id="elevador" name="elevador">
+                    <option value="no">No</option>
+                    <option value="sí">Sí</option>
+                </select><br>
+            </div>
+
+            <!-- Escaleras/Pasillos Amplios -->
+            <div id="escaleras_container" style="display:none">
+                <label for="escaleras_amplias">¿Escaleras/pasillos amplios?:</label>
+                <select id="escaleras_amplias" name="escaleras_amplias">
+                    <option value="no">No</option>
+                    <option value="sí">Sí</option>
+                </select><br>
+            </div>
+
+
+            <!-- Restricción de Horario -->
+            <label for="restriccion_horario">¿Restricción de horario?:</label>
+            <select id="restriccion_horario" name="restriccion_horario" required>
+                <option value="no">No</option>
+                <option value="si">Sí</option>
+            </select><br>
+
+            <!-- Horario -->
+            <div id="horario-section" style="display:none">
+                <label for="horario">especifica la restricción: <div class="tooltip-container">
+                    <div class="info-icon">i</div>
+                    <div class="tooltip-text">"de tal a tal hora" / Antes de" / "Despues de":.</div>
+                  </div></label>
+                <input type="text" id="horario" name="horario" placeholder="Introduce la hora" maxlength="100"><br>
+
+            </div>
+
+            <!-- Permiso de Acceso -->
+            <label for="permiso_acceso">¿Se requiere permiso de acceso?:<div class="tooltip-container">
+                <div class="info-icon">i</div>
+                <div class="tooltip-text">(Ejem: Id,Nombre,Placas, ETC.):.</div>
+              </div></label>
+            <select id="permiso_acceso" name="permiso_acceso" required>
+                <option value="no">No</option>
+                <option value="si">Sí</option>
+            </select><br>
+
+            <!-- Detalle de Permiso de Acceso -->
+            <div id="acceso-section" style="display:none">
+                <label for="detalle_acceso">¿Qué se requiere?:</label>
+                <input type="text" id="detalle_acceso" name="detalle_acceso" maxlength="100"><br>
+            </div>
+
+<!-- Permiso de Descarga -->
+<label for="permiso_descarga">¿Alguien te autorizó las fechas comprometidas?:
+    <div class="tooltip-container">
+        <div class="info-icon">i</div>
+        <div class="tooltip-text">(Úsalo cuando hayas solicitado autorización a alguna fábrica)</div>
+    </div>
+</label>
+<select id="permiso_descarga" name="permiso_descarga" required>
+    <option value="no">No</option>
+    <option value="si">Sí</option>
+</select><br>
+
+<div id="descarga-section" style="display:none">
+    <label>Selecciona quien autoriza:</label><br>
+    <div id="dropdown-button">Seleccionar...</div>
+    <div id="dropdown-options">
+        <div class="dropdown-item" data-value="MDF">MDF</div>
+        <div class="dropdown-item" data-value="MDV">MDV</div>
+        <div class="dropdown-item" data-value="ADF">ADF</div>
+        <div class="dropdown-item" data-value="RTL">RTL</div>
+        <div class="dropdown-item" data-value="MTR">MTR</div>
+        <div class="dropdown-item" data-value="Alma">Alma</div>
+        <div class="dropdown-item" data-value="Angel H">Angel H</div>
+        <div class="dropdown-item" data-value="Otro">Otro</div>
+    </div>
+
+    <label for="detalle_descarga">Detalle de selección:</label>
+    <input type="text" id="detalle_descarga" name="detalle_descarga" readonly>
+</div>
+
+<script>
+// Mostrar/ocultar sección según selección "Sí"
+document.getElementById('permiso_descarga').addEventListener('change', function() {
+    const section = document.getElementById('descarga-section');
+    section.style.display = this.value === 'si' ? 'block' : 'none';
+});
+
+// Mostrar/ocultar dropdown al hacer click en el botón
+document.getElementById('dropdown-button').addEventListener('click', function() {
+    const options = document.getElementById('dropdown-options');
+    options.style.display = options.style.display === 'block' ? 'none' : 'block';
+});
+
+// Cerrar dropdown al hacer click fuera
+document.addEventListener('click', function(e) {
+    if (!e.target.closest('#dropdown-button') && !e.target.closest('#dropdown-options')) {
+        document.getElementById('dropdown-options').style.display = 'none';
+    }
+});
+
+// Manejar selección/deselección de items y actualizar color
+document.querySelectorAll('.dropdown-item').forEach(function(item) {
+    item.addEventListener('click', function() {
+        item.classList.toggle('selected');
+        actualizarDetalleDescarga();
+    });
+});
+
+function actualizarDetalleDescarga() {
+    let seleccionados = Array.from(document.querySelectorAll('.dropdown-item.selected'))
+                             .map(item => item.getAttribute('data-value'));
+    document.getElementById('detalle_descarga').value = seleccionados.join(', ');
+}
+</script>
+            <label for="fecha">Fecha:</label>
+            <input type="text" id="fecha" name="fecha" autocomplete="off" required 
+            onkeydown="return false;" 
+            onpaste="return false;">
+    
+            <label for="pedido_liq">Pedido Liquidado:</label>
+            <select id="pedido_liq" name="pedido_liq" required>
+                <option value="Si">Sí</option>
+                <option value="No">No</option>
+            </select><br>
+
+            <div id="autorizo-container" style="display:none">
+                <label for="pedido_l"> los pedidos sin liquidar requieren una autorización de Dirección, ¿Quien la otorgo? </label>
+                <select id="autorizo" name="autorizo" >
+                    <option value="No">No</option>
+                    <option value="MDF">MDF</option>
+                    <option value="MDV"> MDV </option>
+                    <option value="ADF">ADF</option>
+                    <option value="RTL">RTL</option>
+                    <option value="MTR">MTR</option>
+                    <option value="Sergio García">Sergio García</option>
+                </select><br>
+    
+            </div>
+            <label for="tipo_cliente">Tipo cliente:</label>
+            <select id="tipo_cliente" name="tipo_cliente" required>
+                <option value="Esenciales">Esenciales</option>
+                <option value="Premium(VIP)"> Premium (vip) </option>
+                <option value="AltoCuidado">Alto Cuidado</option>
+            </select><br>
+
+
+
+            <button type="submit">Enviar Datos</button>
+        </form>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
+    <script src="js/ingdatosplus25.js"></script>
+</body>
+</html>

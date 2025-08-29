@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kassel - Login</title>
+    <link rel="stylesheet" href="css/log.css"> <!-- Enlace al archivo CSS -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+
+</head>
+<style>
+  .password-container {
+    position: relative;
+    display: inline-block;
+  }
+
+  .toggle-password {
+    position: absolute;
+    top: 35%;
+    right: 10px;
+    transform: translateY(-50%);
+    cursor: pointer;
+    user-select: none;
+  }
+</style>
+
+<body>
+    <!-- Video de fondo -->
+    <video autoplay muted loop class="background-video" id="backgroundVideo">
+        <source src="img/videotienda.mp4" type="video/mp4">
+        Tu navegador no soporta el elemento de video.
+    </video>
+
+    <!-- Contenedor de login -->
+    <div class="login-container" id="login-container">
+        <h1 id="form-title">Iniciar Sesión</h1>
+        <form id="login-form" action="php/php_index/login.php" method="POST" autocomplete="off">
+            <input type="email" name="email" id="email" placeholder="Correo electrónico" autocomplete="new-email" required>
+            <div class="password-container">
+            <input type="password" name="password" id="password" placeholder="Contraseña"  autocomplete="new-password"  required>
+            <span class="toggle-password" data-target="password">👁️</span>
+    </div>
+            <button type="submit">Iniciar Sesión</button>
+            <a class="toggle-link" id="toggle-link">¿No tienes una cuenta? Regístrate</a>
+    </form>
+    <!-- Contenedor de registro -->
+
+        <form id="register-form" style="display: none;">
+            <label>Nombre de Completo con Apellidos:</label>
+            <input type="text" name="username" id="username" placeholder="Nombre de Completo con Apellidos" required>
+            <div id="Tienda" >
+                <label for="Tienda">¿Tienda?:</label>
+                <select id="Tienda" name="Tienda" required>
+                <option value="" disabled selected>Selecciona</option>
+                <option value="LVI">La Viga</option>
+                <option value="PUE">Puebla</option>
+                <option value="INT">InterLomas</option>
+                <option value="MIR">Miramontes</option>
+                <option value="ZAR">Zaragoza</option>
+                <option value="TOR">Toreo</option>
+                <option value="MET">Metepec</option>
+                <option value="SFE">Santa Fe</option>
+                <option value="GB">Gustavo Baz</option>
+                <option value="KOU">Perinorte</option>
+                <option value="QRO">Queretaro</option>
+                <option value="POL">Polanco</option>
+                <option value="CEDIS">Cedis</option>
+                <option value="ATC K">Atención al cliente K</option>
+                <option value="Boe">Boe</option>
+                <option value="ACCS">Accesorios</option>
+                <option value="LOG">Logistica</option>
+                <option value="ALM K">Almacen K</option>
+                <option value="ALM A">Almacen A</option>
+                <option value="ALM Q">Almacen Q</option>
+                <option value="Compras">Compras</option>
+                <option value="STU">Estudio</option>
+                </select><br>
+            </div>
+            <input type="email" name="register-email" id="register-email" placeholder="Correo electrónico" required>            
+        <div class="password-container">
+            <input type="password" name="register-password" id="register-password" placeholder="Contraseña" required>
+            <span class="toggle-password" data-target="register-password">👁️</span>
+        </div>            
+
+        <div class="password-container">
+        <input type="password" name="confirm-password" id="confirm-password" placeholder="Confirmar contraseña" required>
+        <span class="toggle-password" data-target="confirm-password">👁️</span>
+        </div>
+            <select name="pregunta_seguridad" required>
+            <option value="">Selecciona una pregunta de seguridad</option>
+            <option value="¿Cómo se llama tu primera mascota?">¿Cómo se llama tu primera mascota?</option>
+            <option value="¿Cuál es el nombre de tu escuela primaria?">¿Cuál es el nombre de tu escuela primaria?</option>
+            <option value="¿Cuál es tu comida favorita?">¿Cuál es tu comida favorita?</option>
+            </select>
+            <input type="text" name="respuesta_seguridad" placeholder="Respuesta de seguridad" required>
+            <div class="g-recaptcha" data-sitekey="6LcSH4wrAAAAACKPd0JbmThvFYXGMSP3XA_yOEHL"></div>
+            <button type="submit">Registrarse</button>
+            <a class="toggle-link" id="toggle-link-back">¿Ya tienes una cuenta? Inicia Sesión</a>
+        </form>
+
+    <!-- Contenedor de login -->
+
+        <form id="recover-form" style="display: none;">
+    <input type="email" name="recover-email" id="recover-email" placeholder="Correo electrónico registrado" required>
+    <select name="pregunta_seguridad_recuperar" required>
+        <option value="">Selecciona tu pregunta de seguridad</option>
+        <option value="¿Cómo se llama tu primera mascota?">¿Cómo se llama tu primera mascota?</option>
+        <option value="¿Cuál es el nombre de tu escuela primaria?">¿Cuál es el nombre de tu escuela primaria?</option>
+        <option value="¿Cuál es tu comida favorita?">¿Cuál es tu comida favorita?</option>
+    </select>
+    <input type="text" name="respuesta_seguridad_recuperar" placeholder="Respuesta de seguridad" required>
+    <div class="password-container">
+        <input type="password" name="nueva_contrasena" id="nueva_contrasena" placeholder="Nueva contraseña" required>
+        <span class="toggle-password" data-target="nueva_contrasena">👁️</span>
+    </div>
+    <div class="password-container">
+        <input type="password" name="confirmar_nueva_contrasena" id="confirmar_nueva_contrasena" placeholder="Confirmar contraseña" required>
+        <span class="toggle-password" data-target="confirmar_nueva_contrasena">👁️</span>
+    </div>
+    <button type="submit">Recuperar contraseña</button>
+    <a class="toggle-link" id="toggle-link-back-login">¿Ya tienes una cuenta? Inicia Sesión</a>
+</form>
+
+<a class="toggle-link" id="toggle-link-recover">¿Olvidaste tu contraseña?</a>
+
+    </div>
+    <script>
+        document.getElementById('login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+    
+            const formData = new FormData(this);
+    
+            fetch('php/php_index/login.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Bienvenido',
+                        text: 'Redirigiendo...',
+                        showConfirmButton: false,
+                        timer: 1500
+                    }).then(() => {
+                        // Redirige según el rol
+                        let redirect = '';
+                        switch(data.rol) {
+                            case 'Consultor': redirect = 'consulta.html'; break;
+                            case 'Admin': redirect = 'php/php_index/admin.php'; break;
+                            case 'Insertar': redirect = 'ingresardatos.html'; break;
+                            case 'Administrar': redirect = 'admin.html'; break;
+                            case 'Insertar+': redirect = 'insertarplus.html'; break;
+                            default:
+                                Swal.fire('Error', 'No tienes permisos para acceder.', 'error');
+                                return;
+                        }
+                        window.location.href = redirect;
+                    });
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Oops...',
+                        text: data.message
+                    });
+                }
+            })
+            .catch(error => {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: 'Ocurrió un problema al intentar iniciar sesión.'
+                });
+                console.error(error);
+            });
+        });
+    </script>
+    
+    <script>
+        // Alternar entre Login y Registro
+        const loginForm = document.getElementById('login-form');
+        const registerForm = document.getElementById('register-form');
+        const toggleLink = document.getElementById('toggle-link');
+        const toggleLinkBack = document.getElementById('toggle-link-back');
+        const formTitle = document.getElementById('form-title');
+        const recoverForm = document.getElementById('recover-form');
+        const toggleRecoverLink = document.getElementById('toggle-link-recover');
+        const toggleBackToLogin = document.getElementById('toggle-link-back-login');
+        toggleLink.addEventListener('click', () => {
+            loginForm.style.display = 'none';
+            registerForm.style.display = 'block';
+            formTitle.textContent = 'Registrarse';
+        });
+
+        toggleLinkBack.addEventListener('click', () => {
+            loginForm.style.display = 'block';
+            registerForm.style.display = 'none';
+            formTitle.textContent = 'Iniciar Sesión';
+        });
+toggleRecoverLink.addEventListener('click', () => {
+    loginForm.style.display = 'none';
+    registerForm.style.display = 'none';
+    recoverForm.style.display = 'block';
+    formTitle.textContent = 'Recuperar Contraseña';
+});
+
+toggleBackToLogin.addEventListener('click', () => {
+    recoverForm.style.display = 'none';
+    loginForm.style.display = 'block';
+    formTitle.textContent = 'Iniciar Sesión';
+});
+        // formato domicilio o permiso, quitar consolidacion
+
+    </script>
+    <script>
+        document.getElementById('register-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+        
+            const formData = new FormData(this);
+        
+            fetch('php/php_index/register.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    Swal.fire({
+                        icon: 'success',
+                        title: '¡Registro exitoso!',
+                        text: data.message,
+                        confirmButtonText: 'Iniciar sesión'
+                    }).then(() => {
+                        // Regresar al login
+                        document.getElementById('login-form').style.display = 'block';
+                        document.getElementById('register-form').style.display = 'none';
+                        document.getElementById('form-title').textContent = 'Iniciar Sesión';
+                    });
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Oops...',
+                        text: data.message
+                    });
+                }
+            })
+            .catch(error => {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: 'Ocurrió un error al procesar tu solicitud.'
+                });
+                console.error(error);
+            });
+        });
+
+
+
+
+        document.getElementById('recover-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+
+    fetch('php/php_index/recover.php', {
+        method: 'POST',
+        body: formData
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.status === 'success') {
+            Swal.fire({
+                icon: 'success',
+                title: '¡Listo!',
+                text: data.message,
+                confirmButtonText: 'Iniciar sesión'
+            }).then(() => {
+                // Volver al login
+                recoverForm.style.display = 'none';
+                loginForm.style.display = 'block';
+                formTitle.textContent = 'Iniciar Sesión';
+            });
+        } else {
+            Swal.fire({
+                icon: 'error',
+                title: 'Oops...',
+                text: data.message
+            });
+        }
+    })
+    .catch(error => {
+        Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'No se pudo procesar tu solicitud.'
+        });
+        console.error(error);
+    });
+});
+
+        </script>
+<script>
+document.querySelectorAll('.toggle-password').forEach(icon => {
+    icon.addEventListener('click', function() {
+        const targetId = this.getAttribute('data-target');
+        const input = document.getElementById(targetId);
+        if (input) {
+            if (input.type === 'password') {
+                input.type = 'text';
+                this.textContent = '🙈'; // Cambia a "no ver"
+            } else {
+                input.type = 'password';
+                this.textContent = '👁️'; // Cambia a "ver"
+            }
+        }
+    });
+});
+</script>
+
+</body>
+</html>
